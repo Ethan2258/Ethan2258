@@ -41,6 +41,29 @@ def mix(top, bottom, a):
 WHITE, BLACK = (255, 255, 255), (0, 0, 0)
 
 
+def _lum(c):
+    f = lambda x: (x / 255) / 12.92 if x / 255 <= 0.03928 else (((x / 255) + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+
+
+def contrast(a, b):
+    la, lb = _lum(a), _lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def ensure_contrast(fg, bgs, ratio):
+    """Keep the hue, move lightness away from the backgrounds until every one meets `ratio`."""
+    fg = tuple(fg[:3])
+    h, l, s = colorsys.rgb_to_hls(*[x / 255 for x in fg])
+    darker = _lum(bgs[0]) > 0.4
+    for _ in range(100):
+        if all(contrast(fg, b) >= ratio for b in bgs):
+            return fg
+        l = max(0.0, l - 0.01) if darker else min(1.0, l + 0.01)
+        fg = tuple(round(x * 255) for x in colorsys.hls_to_rgb(h, l, s))
+    return fg
+
+
 # ---------------------------------------------------------------- theme specs
 THEMES = {
     'retro_raincloud': dict(
@@ -64,7 +87,7 @@ THEMES = {
         tones=dict(gallery='#6b78c4', file='#4f8fb5', location='#4f9e8c', contact='#c4936b',
                    poll='#8d7cc4', audio='#c46b8e'),
         out_text2='#6f7596', out_accent='#4c58a0', bubble_in='#fbfbfe',
-        service=(76, 88, 140, 0x73),
+        service=(76, 88, 140, 0x99),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
         wall_ff_op=0.58,
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
@@ -87,7 +110,7 @@ THEMES = {
         # surfaces: dusk purple-navy instead of neutral grey/black; search fields sit one step lighter
         surfaces=dict(list='#1c1a26', raised='#282636', sunken='#15141d', step='#24222f',
                       divider='#2e2c3d', bubble_in='#2a2838', bubble_in_sel='#353347',
-                      panel='#232130', menu='#282636', muted_badge='#4a4860',
+                      panel='#232130', menu='#282636', muted_badge='#77758e',
                       hover='#24222f', ripple='#2c2a3a', search='#2b2939'),
         wall_top='#2b2338', wall_bottom='#34405c',
         tones=dict(gallery='#8b97e0', file='#6fa8d6', location='#6cbfa8', contact='#d9a77e',
@@ -220,7 +243,7 @@ def palette(spec):
         P['panel'] = surface(spec, o['o1'])
         P['menu'] = surface(spec, o['o1'])
         P['sel_overlay'] = (0, 0, 0, 0x10)
-        P['muted_badge'] = parse('#a3a6b4')[0]
+        P['muted_badge'] = parse('#8b8ea1')[0]
         P['out_time'] = parse(spec['out_text2'])[0]
         P['active_row'] = parse(spec['accent'])[0]
         P['service'] = spec['service']
@@ -496,7 +519,7 @@ def android_overrides(spec, P):
         'chat_outPollCorrectAnswer': T['online'],
     })
     tn = {k: parse(v)[0] for k, v in spec['tones'].items()}
-    nm = {k: parse(v)[0] for k, v in spec['names'].items()}
+    nm = {k: ensure_contrast(parse(v)[0], [P['list'], P['bubble_in']], 4.5) for k, v in spec['names'].items()}
     og = [parse(c_)[0] for c_ in spec['out_grad']]
     for col in ('Red', 'Orange', 'Violet', 'Green', 'Cyan', 'Blue', 'Pink'):
         av = parse(AVATAR_TONES[col])[0]
@@ -506,6 +529,23 @@ def android_overrides(spec, P):
     ov.update({
         # emoji status / verified badge next to names (chat header and lists)
         'profile_verifiedBackground': A, 'profile_verifiedCheck': ON,
+        'profile_tabSelectedText': T['brand'], 'profile_tabSelectedLine': A, 'profile_tabText': T['muted'],
+        'chats_menuItemCheck': A, 'checkboxSquareCheck': ON, 'dialogCheckboxSquareCheck': ON,
+        'dialogRoundCheckBoxCheck': ON, 'featuredStickers_addButton2': A, 'featuredStickers_buttonProgress': ON,
+        'featuredStickers_unread': A, 'featuredStickers_removeButtonText': T['brand'],
+        'location_actionBackground': P['raised'], 'location_actionPressedBackground': P['hover'],
+        'location_actionIcon': T['interactive'], 'location_actionActiveIcon': A,
+        'location_sendLocationIcon': WHITE, 'location_sendLocationText': T['brand'],
+        'chat_compact_background': P['list'],
+        'chat_inCodeBackground': WHITE if d else mix(A, T['muted'], 0.5),   # app applies its own alpha
+        'chat_compact_reactionBackgroundSelected': A, 'chat_compact_reactionTextSelected': ON, 'sharedMedia_photoPlaceholder': P['raised'] if d else P['sunken'],
+        'dialogGiftsBackground': P['sunken'], 'chat_inTableBackground': mix(A, P['bubble_in'], 0.08),
+        'chat_inTableBorder': mix(A, P['bubble_in'], 0.2), 'chat_inDivider': P['divider'],
+        'chat_inArticleCodeBackground': mix(A, P['bubble_in'], 0.1),
+        'chat_mediaTimeBackground': (0, 0, 0, 0x66), 'chat_mediaInfoText': WHITE, 'chat_mediaTimeText': WHITE,
+        'chat_mediaLoaderPhoto': (0, 0, 0, 0x66), 'chat_mediaLoaderPhotoSelected': (0, 0, 0, 0x80),
+        'chat_mediaLoaderPhotoIcon': WHITE, 'chat_mediaLoaderPhotoIconSelected': WHITE,
+        'chat_mediaProgress': WHITE, 'chat_mediaSentCheck': WHITE, 'chat_mediaViews': WHITE,
         'chats_verifiedBackground': A, 'chats_verifiedCheck': ON,
         'avatar_backgroundInProfileBlue': parse(AVATAR_TONES['Blue'])[0],
         # outgoing bubbles: 4-colour animated gradient, like Telegram's own message-colour picker
@@ -552,10 +592,50 @@ def argb_hex(v):
     return '#ff%02x%02x%02x' % tuple(int(round(x)) for x in v)
 
 
+def darkify(v, spec, key):
+    """Turn a light-theme default into its dusk counterpart (for keys Telegram's Night file lacks)."""
+    a = (v >> 24) & 0xff
+    rgb = ((v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff)
+    h, l, s_ = colorsys.rgb_to_hls(*[x / 255 for x in rgb])
+    if a < 0xf0:                            # translucent overlays (scrims, selections) keep their tone
+        rgb = recolor(rgb, spec, key) if s_ >= 0.14 else rgb
+        return (a << 24) | (rgb[0] << 16) | (rgb[1] << 8) | rgb[2]
+    if s_ < 0.14:
+        nl = 0.09 + (1 - l) * 0.86 if l > 0.5 else 1 - l * 0.9   # white bg -> dusk surface, dark text -> light text
+        if l > 0.5 and nl < 0.09: nl = 0.09
+        r, g, b = colorsys.hls_to_rgb(spec['tint_h'] / 360, nl, spec['tint_s'] if nl < 0.6 else 0.06)
+        rgb = (round(r * 255), round(g * 255), round(b * 255))
+    else:
+        rgb = recolor(rgb, spec, key)
+        h2, l2, s2 = colorsys.rgb_to_hls(*[x / 255 for x in rgb])
+        if l2 > 0.85:                       # pale tints become deep tints
+            r, g, b = colorsys.hls_to_rgb(h2, 0.2, min(s2, 0.22))
+            rgb = (round(r * 255), round(g * 255), round(b * 255))
+        elif l2 < 0.62 and re.search(r'(Text|Icon|Arrow|Line|Name|Progress|Check|Title)', key):
+            r, g, b = colorsys.hls_to_rgb(h2, 0.72, min(s2, 0.6))   # readable on dark surfaces
+            rgb = (round(r * 255), round(g * 255), round(b * 255))
+    return (a << 24) | (rgb[0] << 16) | (rgb[1] << 8) | rgb[2]
+
+
 def build_android(name, spec, P, wall):
     base = android_base(spec['dark'])
+    if spec['dark']:
+        skip = ('voipgroup_', 'premium', 'statisticChart', 'color_', 'wallpaperFileOffset')
+        for k, v in android_base(False).items():
+            if k not in base and not k.startswith(skip):
+                base[k] = darkify(v, spec, k)
+        base = {k: v for k, v in base.items()}
+        base['__darkified__'] = 0
     out = {}
+    darkified = set()
+    if spec['dark']:
+        night_keys = set(android_base(True))
+        darkified = {k for k in base if k not in night_keys}
+    base.pop('__darkified__', None)
     for k, v in base.items():
+        if k in darkified:
+            out[k] = v
+            continue
         a = (v >> 24) & 0xff
         rgb = ((v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff)
         if k in ('wallpaperFileOffset',) or 'avatar_background' in k and k[-3:] in ('Red', 'Ora', 'Vio', 'een', 'Cya', 'ink', 'lue'):
@@ -659,8 +739,10 @@ def tdesk_overrides(spec, P):
         'boxDividerBg': step, 'boxDividerFg': (0, 0, 0, 0x0a) if not d else (0, 0, 0, 0x33),
         'windowBgOver': step, 'dialogsBgOver': step, 'menuBgOver': step, 'contactsBgOver': step,
         'filterInputInactiveBg': step, 'sliderBgInactive': mix(BLACK if not d else WHITE, base, 0.1),
-        'dialogsBgActive': sel, 'dialogsNameFgActive': T['header'], 'dialogsTextFgActive': T['muted'],
-        'dialogsTextFgServiceActive': T['brand'], 'dialogsDateFgActive': T['muted'],
+        'dialogsBgActive': sel, 'dialogsNameFgActive': T['header'],
+        'dialogsTextFgActive': ensure_contrast(T['muted'], [sel], 4.5),
+        'dialogsTextFgServiceActive': ensure_contrast(T['brand'], [sel], 4.5),
+        'dialogsDateFgActive': ensure_contrast(T['muted'], [sel], 3),
         'dialogsUnreadBgActive': BRAND, 'dialogsUnreadFgActive': parse(spec['on_accent'])[0],
         'dialogsSentIconFgActive': T['brand'], 'dialogsUnreadBgMutedActive': P['muted_badge'],
         'dialogsDraftFgActive': T['danger'], 'dialogsVerifiedIconBgActive': BRAND,
@@ -668,14 +750,18 @@ def tdesk_overrides(spec, P):
         'dialogsUnreadFg': parse(spec['on_accent'])[0], 'sideBarBadgeFg': parse(spec['on_accent'])[0],
         'historyToDownBg': P['raised'], 'shadowFg': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x40),
         'rankAdminFg': T['brand'], 'rankOwnerFg': BRAND_DARK if not d else BRAND,
-        **{f'historyPeer{i}NameFg': parse(spec['names'][c_])[0] for i, c_ in
+        **{f'historyPeer{i}NameFg': ensure_contrast(parse(spec['names'][c_])[0], [P['list'], P['bubble_in']], 4.5) for i, c_ in
            enumerate(['Red', 'Green', 'Yellow', 'Blue', 'Violet', 'Pink', 'Cyan', 'Orange'], 1)},
-        **{f'historyPeer{i}NameFgSelected': parse(spec['names'][c_])[0] for i, c_ in
+        **{f'historyPeer{i}NameFgSelected': ensure_contrast(parse(spec['names'][c_])[0], [P['list'], P['bubble_in']], 4.5) for i, c_ in
            enumerate(['Red', 'Green', 'Yellow', 'Blue', 'Violet', 'Pink', 'Cyan', 'Orange'], 1)},
         **{f'historyPeer{i}UserpicBg': mix(WHITE, parse(AVATAR_TONES[c_])[0], 0.22) for i, c_ in
            enumerate(['Red', 'Green', 'Yellow', 'Blue', 'Violet', 'Pink', 'Cyan', 'Orange'], 1)},
         **{f'historyPeer{i}UserpicBg2': parse(AVATAR_TONES[c_])[0] for i, c_ in
            enumerate(['Red', 'Green', 'Yellow', 'Blue', 'Violet', 'Pink', 'Cyan', 'Orange'], 1)},
+        **{k_: parse(AVATAR_TONES[c_])[0] for k_, c_ in (('settingsIconBg1', 'Red'), ('settingsIconBg2', 'Green'),
+            ('settingsIconBg3', 'Orange'), ('settingsIconBg4', 'Cyan'), ('settingsIconBg5', 'Blue'),
+            ('settingsIconBg6', 'Violet'), ('settingsIconBg8', 'Yellow'))},
+        'settingsIconBgArchive': P['muted_badge'], 'settingsIconFg': WHITE,
         'historyPeerUserpicFg': WHITE, 'historyPeerSavedMessagesBg': parse(spec['saved_avatar'][0])[0],
         'historyPeerSavedMessagesBg2': parse(spec['saved_avatar'][1])[0],
         'historyScrollBarBg': (*T['muted'], 0x55), 'historyScrollBarBgOver': (*T['muted'], 0x88),

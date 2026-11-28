@@ -103,7 +103,7 @@ list:
       bg: f0a03c
       fg: ffffff
     inactive:
-      bg: 4a4860
+      bg: 77758e
       fg: ffffff
   check:
     bg: 8b97e0
@@ -163,7 +163,7 @@ chatList:
   muteIcon: 809a9cb0
   unreadBadgeActiveBg: 8b97e0
   unreadBadgeActiveText: 14131c
-  unreadBadgeInactiveBg: 4a4860
+  unreadBadgeInactiveBg: 77758e
   unreadBadgeInactiveText: ffffff
   reactionBadgeActiveBg: f2555a
   pinnedBadge: 809a9cb0
@@ -181,7 +181,7 @@ chatList:
     foreground: ffffff
   unpinnedArchiveAvatar:
     background:
-      top: 4a4860
+      top: 77758e
       bottom: 9a9cb0
     foreground: ffffff
   onlineDot: 3dbf74
@@ -192,8 +192,8 @@ chatList:
     top: 3dbf74
     bottom: 8b97e0
   storySeen:
-    top: 4a4860
-    bottom: 4a4860
+    top: 77758e
+    bottom: 77758e
 chat:
   defaultWallpaper: 34405c 323953 2b2338 2d2a41 motion
   animateMessageColors: true
@@ -501,7 +501,7 @@ contextMenu:
   destructive: f2555a
   badgeFill: 8b97e0
   badgeForeground: 14131c
-  badgeInactiveFill: 4a4860
+  badgeInactiveFill: 77758e
   badgeInactiveForeground: ffffff
   extractedTint: 282636
 notification:
