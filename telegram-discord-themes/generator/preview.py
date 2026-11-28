@@ -138,13 +138,19 @@ def chat_list(P):
             d.ellipse((18, y + 6, 82, y + 70), fill=c(av))
         d.text((98, y + 10), n, fill=c(P['header']), font=f(23))
         d.text((98, y + 44), m, fill=c(P['brand'] if kind == 'saved' else P['muted']), font=f(20))
+        tag = {'Setupの闲聊聚落': ('常用', 'Green'), 'SIMHub官方交流群': ('常用', 'Green'), 'Project X': ('拼车', 'Violet'),
+               'Nelly': ('私聊', 'Blue'), '猫头鹰俱乐部': ('常用', 'Green'), 'Esim.Kim中文交流群': ('模块', 'Orange')}.get(n)
+        if tag:
+            tc = c(P['names'][tag[1]]); tw = d.textlength(tag[0], font=f(14))
+            d.rounded_rectangle((98, y + 70, 98 + tw + 14, y + 90), 6, fill=tc[:3] + (0x33 if P['dark'] else 0x1a,))
+            d.text((105, y + 71), tag[0], fill=tc, font=f(14))
         d.text((W - 22 - d.textlength(t, font=f(17)), y + 14), t, fill=c(P['muted']), font=f(17))
         if u:
             s = str(u); tw = d.textlength(s, font=f(17))
             bx = W - 22 - max(30, tw + 18)
             d.rounded_rectangle((bx, y + 42, W - 22, y + 72), 15, fill=c(P['accent'] if kind == 'unread' else P['muted_badge']))
             d.text((bx + (W - 22 - bx - tw) / 2, y + 46), s, fill=c(P['on_accent']) if kind == 'unread' else (255, 255, 255), font=f(17))
-        y += 92
+        y += 100
     # floating action + glass bottom navigation
     shadow(im, (60, H - 120, W - 60, H - 46), 37, 40, 10)
     d = ImageDraw.Draw(im, 'RGBA')
@@ -184,7 +190,7 @@ def chat(P):
              ('Discord Retro Raincloud.attheme', '28.0 KB ATTHEME', '09:32', True)]
     for name, size, tm, done in files:
         box = (96, y, W - 14, y + 82)
-        grad_fill(im, box, 20, P['out_grad'][0], P['out_grad'][1])
+        grad_fill(im, box, 20, P['out_grad'][(files.index((name, size, tm, done))) % 4], P['out_grad'][(files.index((name, size, tm, done)) + 1) % 4])
         d = ImageDraw.Draw(im, 'RGBA')
         d.ellipse((108, y + 13, 164, y + 69), fill=c(P['accent']))
         if done: d.rounded_rectangle((126, y + 27, 146, y + 55), 3, fill=c(P['on_accent']))
@@ -193,9 +199,12 @@ def chat(P):
         d.text((178, y + 46), size, fill=c(P['out_text2']), font=f(16))
         d.text((W - 92, y + 54), tm + ' ✓', fill=c(P['out_text2']), font=f(15))
         y += 90
-    d.rounded_rectangle((14, y + 6, 330, y + 74), 20, fill=c(P['bubble_in']))
-    d.text((32, y + 20), '收到啦，晚点试试 👍', fill=c(P['normal']), font=f(21))
-    d.text((266, y + 50), '09:40', fill=c(P['muted']), font=f(15))
+    d.rounded_rectangle((14, y + 6, 360, y + 96), 20, fill=c(P['bubble_in']))
+    d.text((32, y + 14), 'monitor', fill=c(P['names']['Violet']), font=f(19))
+    d.text((32, y + 42), '收到啦，晚点试试', fill=c(P['normal']), font=f(21))
+    d.text((296, y + 72), '09:40', fill=c(P['muted']), font=f(15))
+    # emoji status after the chat title, like the screenshot
+    d.ellipse((262, 66, 290, 94), fill=c(P['accent']))
     # input bar + mic
     shadow(im, (12, H - 96, W - 86, H - 30), 33, 30, 8)
     d = ImageDraw.Draw(im, 'RGBA')

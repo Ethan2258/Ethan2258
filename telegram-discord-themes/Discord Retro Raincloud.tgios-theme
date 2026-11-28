@@ -196,7 +196,7 @@ chatList:
     bottom: a3a6b4
 chat:
   defaultWallpaper: acc8d8 c9c9e2 acc8d8 c9c9e2 motion
-  animateMessageColors: false
+  animateMessageColors: true
   message:
     incoming:
       bubble:
@@ -262,10 +262,15 @@ chat:
     outgoing:
       bubble:
         withWp:
-          bg: d9e4f2
-          gradientBg: e3def4
-          highlightedBg: cccfe0
-          stroke: d9e4f2
+          bg: d6e2f2
+          gradientBg: e4def5
+          bgList:
+            0: d6e2f2
+            1: e4def5
+            2: dbe7f1
+            3: e0dcf3
+          highlightedBg: cbcee0
+          stroke: d6e2f2
           reactionInactiveBg: 2e6b78c4
           reactionInactiveFg: 4c58a0
           reactionActiveBg: 6b78c4
@@ -273,10 +278,15 @@ chat:
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
         withoutWp:
-          bg: d9e4f2
-          gradientBg: e3def4
-          highlightedBg: cccfe0
-          stroke: d9e4f2
+          bg: d6e2f2
+          gradientBg: e4def5
+          bgList:
+            0: d6e2f2
+            1: e4def5
+            2: dbe7f1
+            3: e0dcf3
+          highlightedBg: cbcee0
+          stroke: d6e2f2
           reactionInactiveBg: 2e6b78c4
           reactionInactiveFg: 4c58a0
           reactionActiveBg: 6b78c4
@@ -294,7 +304,7 @@ chat:
       accentControlDisabled: 6f7596
       mediaActiveControl: 6b78c4
       mediaInactiveControl: b4badf
-      mediaControlInnerBg: d9e4f2
+      mediaControlInnerBg: d6e2f2
       pendingActivity: 6f7596
       fileTitle: 4c58a0
       fileDescription: 6f7596

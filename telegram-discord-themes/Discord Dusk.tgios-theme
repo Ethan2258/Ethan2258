@@ -196,7 +196,7 @@ chatList:
     bottom: 4a4860
 chat:
   defaultWallpaper: 34405c 323953 2b2338 2d2a41 motion
-  animateMessageColors: false
+  animateMessageColors: true
   message:
     incoming:
       bubble:
@@ -264,6 +264,11 @@ chat:
         withWp:
           bg: 3d3560
           gradientBg: 354a72
+          bgList:
+            0: 3d3560
+            1: 354a72
+            2: 46386c
+            3: 30466a
           highlightedBg: 494f75
           stroke: 3d3560
           reactionInactiveBg: 2e8b97e0
@@ -275,6 +280,11 @@ chat:
         withoutWp:
           bg: 3d3560
           gradientBg: 354a72
+          bgList:
+            0: 3d3560
+            1: 354a72
+            2: 46386c
+            3: 30466a
           highlightedBg: 494f75
           stroke: 3d3560
           reactionInactiveBg: 2e8b97e0
