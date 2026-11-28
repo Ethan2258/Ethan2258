@@ -128,7 +128,7 @@ list:
   inputClearButton: a8aabd
   itemBarChart:
     color1: 8b97e0
-    color2: 4a4860
+    color2: 444969
     color3: 15141d
   itemInputField:
     bg: 2c2a3a
@@ -176,7 +176,7 @@ chatList:
   secretIcon: 3dbf74
   pinnedArchiveAvatar:
     background:
-      top: 8b97e0
+      top: 8a96dc
       bottom: 5f6bb5
     foreground: ffffff
   unpinnedArchiveAvatar:
@@ -186,7 +186,7 @@ chatList:
     foreground: ffffff
   onlineDot: 3dbf74
   storyUnseen:
-    top: 8b97e0
+    top: 8a96dc
     bottom: 8b97e0
   storyUnseenPrivate:
     top: 3dbf74
@@ -232,7 +232,7 @@ chat:
       accentControl: b4bdf0
       accentControlDisabled: 80a8aabd
       mediaActiveControl: 8b97e0
-      mediaInactiveControl: 4a4860
+      mediaInactiveControl: 444969
       mediaControlInnerBg: 211f2c
       pendingActivity: a8aabd
       fileTitle: b4bdf0
@@ -269,10 +269,10 @@ chat:
             1: 354a72
             2: 46386c
             3: 30466a
-          highlightedBg: 4a4860
+          highlightedBg: 444969
           stroke: 2f3456
           reactionInactiveBg: 2e8b97e0
-          reactionInactiveFg: c3cbf5
+          reactionInactiveFg: c9d0ff
           reactionActiveBg: 8b97e0
           reactionActiveFg: 15141d
           reactionInactiveMediaPlaceholder: 19000000
@@ -285,28 +285,28 @@ chat:
             1: 354a72
             2: 46386c
             3: 30466a
-          highlightedBg: 4a4860
+          highlightedBg: 444969
           stroke: 2f3456
           reactionInactiveBg: 2e8b97e0
-          reactionInactiveFg: c3cbf5
+          reactionInactiveFg: c9d0ff
           reactionActiveBg: 8b97e0
           reactionActiveFg: 15141d
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
       primaryText: f7f8fb
       secondaryText: c3cbf5
-      linkText: c3cbf5
+      linkText: c9d0ff
       linkHighlight: 2e8b97e0
       scam: f2555a
       textHighlight: f0b85c
-      accentText: c3cbf5
-      accentControl: c3cbf5
+      accentText: c9d0ff
+      accentControl: c9d0ff
       accentControlDisabled: c3cbf5
       mediaActiveControl: 8b97e0
-      mediaInactiveControl: 4a4860
+      mediaInactiveControl: 444969
       mediaControlInnerBg: 2f3456
       pendingActivity: c3cbf5
-      fileTitle: c3cbf5
+      fileTitle: c9d0ff
       fileDescription: c3cbf5
       fileDuration: c3cbf5
       mediaPlaceholder: 15141d
@@ -355,7 +355,7 @@ chat:
         reactionActiveMediaPlaceholder: 19000000
     infoPrimaryText: e6e7ee
     infoLinkText: a8b4ff
-    outgoingCheck: c3cbf5
+    outgoingCheck: c9d0ff
     mediaDateAndStatusBg: 7f000000
     mediaDateAndStatusText: ffffff
     shareButtonBg:

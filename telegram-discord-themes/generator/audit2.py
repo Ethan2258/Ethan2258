@@ -15,7 +15,7 @@ for n in ['Retro Raincloud','Dusk']:
     raw=dict(re.findall(r'^(\w+): ([#\w]+);',c,re.M))
     light={}
     for l in open('src/colors.palette'):
-        m=re.match(r'^(\w+):\s*([#\w]+);',l)
+        m=re.match(r'^(\w+):\s*([#\w]+)(?:\s*\|\s*\w+)?;',l)
         if m: light[m.group(1)]=m.group(2)
     def get(k,depth=0):
         v=raw.get(k, light.get(k))

@@ -89,7 +89,7 @@ THEMES = {
         surfaces=dict(list='#ececf5', raised='#f7f7fc', panel='#f7f7fc', menu='#f7f7fc', sunken='#e0e0ed',
                       step='#e5e5f1', search='#e5e5f1', divider='#dddde9', bubble_in='#ffffff',
                       bubble_in_sel='#ececf5', hover='#e5e5f1', ripple='#dddde9', muted_badge='#8b8ea1'),
-        tertiary='#6f7183',
+        tertiary='#6f7183', selection='#d9dcf2',
         tones=dict(gallery='#6b78c4', file='#4f8fb5', location='#46927f', contact='#b07d55',
                    poll='#8d7cc4', audio='#c46b8e'),
         out_text2='#5d6386', out_accent='#434d93', bubble_in='#ffffff',
@@ -118,7 +118,7 @@ THEMES = {
                       divider='#2e2c3d', bubble_in='#211f2c', bubble_in_sel='#2c2a3a',
                       panel='#232130', menu='#282636', muted_badge='#77758e',
                       hover='#24222f', ripple='#2c2a3a', search='#2b2939'),
-        wall_top='#2b2338', wall_bottom='#34405c', tertiary='#8d8fa5',
+        wall_top='#2b2338', wall_bottom='#34405c', tertiary='#8d8fa5', selection='#2f3456',
         tones=dict(gallery='#8b97e0', file='#6fa8d6', location='#6cbfa8', contact='#d9a77e',
                    poll='#a898e0', audio='#e08aa8'),
         tint_h=255, tint_s=0.14,
@@ -690,7 +690,7 @@ def tdesk_base(dark):
     fn = os.path.join(SRC, 'nightdt', 'colors.tdesktop-theme') if dark else os.path.join(SRC, 'colors.palette')
     entries = []
     for line in open(fn, encoding='utf-8'):
-        m = re.match(r'^(\w+):\s*([#\w]+);', line)
+        m = re.match(r'^(\w+):\s*([#\w]+)(?:\s*\|\s*\w+)?;', line)   # 'value | fallbackKey;' lines too
         if m:
             entries.append((m.group(1), m.group(2)))
     return entries
@@ -759,7 +759,7 @@ def tdesk_overrides(spec, P):
     }
     base = P['list']
     step = mix(BLACK if not d else WHITE, base, 0.035)
-    sel = mix(BRAND, base, 0.2 if not d else 0.28)
+    sel = parse(spec['selection'])[0]
     ov.update({
         # everything sits on the same surface; only hairlines and a faint step separate sections
         'boxBg': base, 'menuBg': base, 'boxSearchBg': base, 'contactsBg': base, 'introBg': base,
@@ -770,6 +770,17 @@ def tdesk_overrides(spec, P):
         'boxDividerBg': step, 'boxDividerFg': (0, 0, 0, 0x0a) if not d else (0, 0, 0, 0x33),
         'windowBgOver': step, 'dialogsBgOver': step, 'menuBgOver': step, 'contactsBgOver': step,
         'filterInputInactiveBg': step, 'sliderBgInactive': mix(BLACK if not d else WHITE, base, 0.1),
+        # hover keeps every foreground exactly as at rest; only the row background shifts
+        'dialogsNameFgOver': T['header'], 'dialogsDateFgOver': P['tertiary'], 'dialogsTextFgOver': T['muted'],
+        'dialogsTextFgServiceOver': T['brand'], 'dialogsDraftFgOver': T['danger'],
+        'dialogsVerifiedIconBgOver': BRAND, 'dialogsVerifiedIconFgOver': parse(spec['on_accent'])[0],
+        'dialogsSentIconFgOver': T['brand'], 'dialogsUnreadBgOver': BRAND,
+        'dialogsUnreadBgMutedOver': P['muted_badge'], 'dialogsUnreadFgOver': parse(spec['on_accent'])[0],
+        'dialogsVerifiedIconFg': parse(spec['on_accent'])[0], 'dialogsVerifiedIconFgActive': parse(spec['on_accent'])[0],
+        'dialogsOnlineBadgeFg': T['online'], 'dialogsOnlineBadgeFgActive': T['online'],
+        'dialogsSendingIconFg': P['tertiary'], 'dialogsSendingIconFgOver': P['tertiary'],
+        'dialogsSendingIconFgActive': P['tertiary'], 'dialogsRippleBgActive': mix(WHITE if d else BLACK, sel, 0.06),
+        'dialogsRippleBg': P['ripple'],
         'dialogsBgActive': sel, 'dialogsNameFgActive': T['header'],
         'dialogsTextFgActive': ensure_contrast(T['muted'], [sel], 4.5),
         'dialogsTextFgServiceActive': ensure_contrast(T['brand'], [sel], 4.5),
@@ -802,6 +813,16 @@ def tdesk_overrides(spec, P):
         'historyScrollBg': (*T['muted'], 0x18), 'historyScrollBgOver': (*T['muted'], 0x28),
         'msgFileOutBg': BRAND, 'msgFileOutBgOver': BRAND_DARK, 'msgFileOutBgSelected': BRAND_DARK,
         'msgFileThumbLinkOutFg': parse(spec['out_accent'])[0], 'msgFileThumbLinkOutFgSelected': parse(spec['out_accent'])[0],
+        'callArrowFg': T['online'], 'callArrowMissedFg': T['danger'],
+        'dialogsArchiveFg': T['normal'], 'dialogsArchiveFgOver': T['normal'],
+        'emojiPanCategories': P['menu'], 'emojiPanHeaderBg': (*P['menu'], 0xf2),
+        'msgInMonoFg': ensure_contrast(T['brand'], [P['bubble_in']], 4.5), 'msgInMonoFgSelected': ensure_contrast(T['brand'], [P['bubble_in']], 4.5),
+        'boxTextFgGood': ensure_contrast(T['online'], [P['list']], 3), 'contactsStatusFgOnline': T['brand'],
+        'msgWaveformInActive': BRAND, 'msgWaveformInActiveSelected': BRAND_DARK,
+        'msgWaveformInInactive': mix(BRAND, P['bubble_in'], 0.35), 'msgWaveformInInactiveSelected': mix(BRAND, P['bubble_in'], 0.45),
+        'msgFileInBg': BRAND, 'msgFileInBgOver': BRAND_DARK, 'msgFileInBgSelected': BRAND_DARK,
+        'msgSelectOverlay': (*BRAND, 0x30), 'msgStickerOverlay': (*BRAND, 0x30), 'overviewPhotoSelectOverlay': (*BRAND, 0x40),
+        'msgDateImgBgSelected': (*BRAND_DARK, 0xb3),
         'msgWaveformOutActive': BRAND, 'msgWaveformOutActiveSelected': BRAND_DARK,
         'msgWaveformOutInactive': mix(BRAND, P['bubble_out'], 0.35), 'msgWaveformOutInactiveSelected': mix(BRAND, P['bubble_out'], 0.45),
         'msgOutMonoFg': parse(spec['out_accent'])[0], 'historySendingOutIconFg': parse(spec['out_text2'])[0],
@@ -809,6 +830,10 @@ def tdesk_overrides(spec, P):
         'historyCallArrowInFg': T['online'], 'dialogsSentIconFgOver': T['brand'],
         'msgFile1Bg': parse(spec['tones']['file'])[0], 'msgFile2Bg': parse(spec['tones']['location'])[0],
         'msgFile3Bg': parse(spec['tones']['audio'])[0], 'msgFile4Bg': parse(spec['tones']['contact'])[0],
+        **{f'msgFile{i}Bg{sfx}': mix(BLACK, parse(spec['tones'][t])[0], 0.18) for i, t in
+           enumerate(['file', 'location', 'audio', 'contact'], 1) for sfx in ('Over', 'Selected')},
+        **{f'msgFile{i}BgDark': mix(BLACK, parse(spec['tones'][t])[0], 0.3) for i, t in
+           enumerate(['file', 'location', 'audio', 'contact'], 1)},
     })
     return ov
 
@@ -840,6 +865,15 @@ def build_desktop(name, spec, P, wall):
     for k, v in ov.items():
         if k not in keys and k in light_keys:
             lines.append(f'{k}: {tdesk_hex(v)};')   # keys the base theme lacks would otherwise fall back to light defaults
+    if spec['dark']:
+        # keys Telegram's Night file lacks whose light default is a literal colour: write a dusk version
+        for k, v in light_base:
+            if k in keys or k in ov or not v.startswith('#') or PROTECT.search(k):
+                continue
+            rgb, a = parse(v)
+            argb = darkify((a << 24) | (rgb[0] << 16) | (rgb[1] << 8) | rgb[2], spec, k)
+            lines.append(f'{k}: {hexc(((argb >> 16) & 255, (argb >> 8) & 255, argb & 255))}'
+                         + ('' if a == 255 else '%02x' % a) + ';')
     snapper = Snapper(spec)
     for i, l in enumerate(lines):
         m = re.match(r'^(\w+): #([0-9a-fA-F]{6})([0-9a-fA-F]{2})?;$', l)

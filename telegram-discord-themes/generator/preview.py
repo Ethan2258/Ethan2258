@@ -243,7 +243,9 @@ def desktop(P, title):
     av = ['#f7a8c8', None, '#4f7cff', '#f47b67', '#8a6a4a']
     for i, (n, m, u, act) in enumerate(names):
         y = 62 + i * 72
+        hov = (i == 3)
         if act: d.rectangle((72, y, 420, y + 72), fill=k('dialogsBgActive'))
+        if hov: d.rectangle((72, y, 420, y + 72), fill=k('dialogsBgOver'))
         if av[i]: d.ellipse((86, y + 10, 138, y + 62), fill=c(av[i]))
         else:
             d.ellipse((86, y + 10, 138, y + 62), fill=c(P['saved_avatar'][1])); i_bookmark(d, 112, y + 36, (255, 255, 255))
@@ -251,8 +253,8 @@ def desktop(P, title):
         d.text((152, y + 40), m, fill=k('dialogsTextFgActive') if act else k('dialogsTextFg'), font=f(16))
         if u:
             s_ = str(u); tw = d.textlength(s_, font=f(15))
-            d.rounded_rectangle((404 - tw - 18, y + 40, 404, y + 64), 12, fill=k('dialogsUnreadBgMuted') if i != 3 else k('dialogsUnreadBg'))
-            d.text((404 - tw - 9, y + 43), s_, fill=k('dialogsUnreadFg'), font=f(15))
+            d.rounded_rectangle((404 - tw - 18, y + 40, 404, y + 64), 12, fill=k('dialogsUnreadBgMuted') if i != 3 else k('dialogsUnreadBgOver'))
+            d.text((404 - tw - 9, y + 43), s_, fill=k('dialogsUnreadFgOver') if hov else k('dialogsUnreadFg'), font=f(15))
     d.line((420, 0, 420, DH), fill=k('shadowFg')[:3] + (40,), width=1)
     d.rectangle((420, 0, DW, 60), fill=k('topBarBg'))
     d.text((440, 10), '我的收藏', fill=k('dialogsNameFg'), font=f(20)); d.text((440, 36), '3 个文件', fill=k('windowSubTextFg'), font=f(14))

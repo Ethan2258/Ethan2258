@@ -116,7 +116,7 @@ def fix_android(colors, snapper=None):
 
 
 # ------------------------------------------------------------------------------------------ Desktop
-D_SKIP = {'trayCounterFgMacInvert', 'outlineButtonOutlineFg',
+D_SKIP = {'trayCounterFgMacInvert', 'outlineButtonOutlineFg', 'dialogsOnlineBadgeFgActive', 'dialogsOnlineBadgeFg',
           'windowFgActive'}   # a fallback many keys reference on dark scrims; buttons set their own text
 D_EXPLICIT = {'dialogsTextFgActive': ['dialogsBgActive'], 'dialogsNameFgActive': ['dialogsBgActive'],
               'activeButtonSecondaryFg': ['activeButtonBg'], 'activeButtonSecondaryFgOver': ['activeButtonBgOver'],

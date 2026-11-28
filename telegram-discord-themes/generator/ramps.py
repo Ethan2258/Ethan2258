@@ -52,12 +52,16 @@ def accent_ramp(spec):
         k = 0.55 + 0.45 * (1 - abs(L - 0.55) / 0.45)
         if L < l:                       # below the accent: calmer, so deep shades don't turn electric blue
             k *= 0.55 + 0.45 * (L / l)
+            if spec['dark']:
+                k *= 0.62                # dark UI: deep accent shades sit on dusk surfaces, keep them muted
         return s * k
     generated = [hls_rgb(h * 360, L, sat(L)) for L in steps]
     anchors = [hx(x) for x in (spec['accent'], spec['accent_dark'], spec['text']['brand'], spec['title_color'],
-                               spec['text']['link'], spec['out_accent'], spec['saved_avatar'][0], spec['saved_avatar'][1])]
+                               spec['text']['link'], spec['out_accent'], spec['saved_avatar'][0], spec['saved_avatar'][1],
+                               spec['selection'])]
     ramp = []
-    for c in anchors + generated:      # anchors win; drop near-duplicates (and greys the neutral ramp covers)
+    ramp = list(dict.fromkeys(anchors))   # anchors are deliberate design choices: always kept
+    for c in generated:                   # generated steps fill the gaps; drop near-duplicates and greys
         if all(de(c, x) >= 7 for x in ramp) and all(de(c, n) >= 5 for n in (hx(v) for v in NEUTRAL[spec['dark']])):
             ramp.append(c)
     return ramp
@@ -137,4 +141,4 @@ PROTECT = re.compile(
     r'wallet_|key_chat_wallpaper|chat_wallpaper|chat_outBubble$|chat_outBubbleGradient\d?$|chat_outBubbleGradientAnimated|'
     r'historyPeer|settingsIconBg|mediaview|call[A-Z]|groupCall|credits|premiumButton|premiumIcon|statisticsChart|'
     r'youtube|stickerPan|walletTitle|walletTop|walletBalance|photoEditor|songCover|outdat|paymentsTip|currency|rank|'
-    r'msgFile\dBg$|passport|returnToCall|chat_attach\w*Background$|chat_attachContactText)')
+    r'msgFile\dBg\w*|passport|returnToCall|chat_attach\w*Background$|chat_attachContactText)')
