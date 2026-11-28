@@ -90,6 +90,10 @@ THEMES = {
                       step='#e5e5f1', search='#e5e5f1', divider='#dddde9', bubble_in='#ffffff',
                       bubble_in_sel='#ececf5', hover='#e5e5f1', ripple='#dddde9', muted_badge='#8b8ea1'),
         tertiary='#6f7183', selection='#d9dcf2',
+        story_ring=['#3a7ba1', '#7f7eb9'],          # Retro Raincloud's own gradient stops
+        # wallpaper points (c1 bottom-right, c2 lower-left, c3 top-left, c4 upper-right): strongest blue
+        # top-left like Discord's 5.64% stop, lavender band, lighter blue/lavender for movement
+        wall_light=['#b8cfdd', '#c2c1dd', '#a0c0d2', '#c9c9e2'],
         tones=dict(gallery='#6b78c4', file='#4f8fb5', location='#46927f', contact='#b07d55',
                    poll='#8d7cc4', audio='#c46b8e'),
         out_text2='#5d6386', out_accent='#434d93', bubble_in='#ffffff',
@@ -97,7 +101,7 @@ THEMES = {
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
         wall_ff_op=0.58,
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
-        out_grad=['#d6e2f2', '#e4def5', '#dbe7f1', '#e0dcf3'],
+        out_grad=['#d3e1f4', '#e4dbf6', '#d5e7f1', '#e9dff7'],
         names=dict(Red='#c45a6e', Orange='#c27a4c', Violet='#7d64c4', Green='#3d8f7d',
                    Cyan='#3b88a8', Blue='#5868bd', Pink='#b45ca2', Yellow='#a8883a'),
     ),
@@ -118,7 +122,8 @@ THEMES = {
                       divider='#2e2c3d', bubble_in='#211f2c', bubble_in_sel='#2c2a3a',
                       panel='#232130', menu='#282636', muted_badge='#77758e',
                       hover='#24222f', ripple='#2c2a3a', search='#2b2939'),
-        wall_top='#2b2338', wall_bottom='#34405c', tertiary='#8d8fa5', selection='#2f3456',
+        wall_top='#2e2343', wall_bottom='#35476d', tertiary='#8d8fa5', selection='#2f3456',
+        story_ring=['#b48fc4', '#9db4ec'],          # Dusk's purple -> periwinkle, lifted for dark surfaces
         tones=dict(gallery='#8b97e0', file='#6fa8d6', location='#6cbfa8', contact='#d9a77e',
                    poll='#a898e0', audio='#e08aa8'),
         tint_h=255, tint_s=0.14,
@@ -128,13 +133,21 @@ THEMES = {
         service=(18, 16, 28, 0x99),
         # gradient colours at Discord's 0.6-0.7 black overlay
         wall_ff_op=0.62,
-        out_grad=['#3d3560', '#354a72', '#46386c', '#30466a'],
+        out_grad=['#4a3c76', '#3a5288', '#533f80', '#354d82'],
         names=dict(Red='#f08da0', Orange='#eaae84', Violet='#b49ef2', Green='#80d2ba',
                    Cyan='#80c4e2', Blue='#9caaf2', Pink='#e69cd4', Yellow='#e6cb7e'),
     ),
 }
-AVATAR_TONES = dict(Red='#c45a6e', Orange='#c27a4c', Violet='#7d64c4', Green='#3d8f7d',
-                    Cyan='#3b88a8', Blue='#5868bd', Pink='#b45ca2', Yellow='#a8883a')
+AVATAR_TONES = dict(Red='#d06478', Orange='#d58a55', Violet='#8a6fd2', Green='#47a08a',
+                    Cyan='#4593b8', Blue='#6273cc', Pink='#c665b0', Yellow='#c9a046')
+
+
+def avatar_pair(tone):
+    """Top/bottom of a default-avatar gradient: lighter and hue-shifted on top, deeper at the bottom."""
+    h, l, s = colorsys.rgb_to_hls(*[x / 255 for x in parse(tone)[0]])
+    top = colorsys.hls_to_rgb((h + 14 / 360) % 1, min(0.80, l + 0.11), min(1, s * 0.98))
+    bot = colorsys.hls_to_rgb((h - 6 / 360) % 1, max(0.25, l - 0.05), min(1, s * 1.06))
+    return tuple(round(x * 255) for x in top), tuple(round(x * 255) for x in bot)
 BRAND = (0x58, 0x65, 0xf2)
 BRAND_DARK = (0x47, 0x52, 0xc4)
 
@@ -529,10 +542,10 @@ def android_overrides(spec, P):
     nm = {k: ensure_contrast(parse(v)[0], [P['list'], P['bubble_in']], 4.5) for k, v in spec['names'].items()}
     og = [parse(c_)[0] for c_ in spec['out_grad']]
     for col in ('Red', 'Orange', 'Violet', 'Green', 'Cyan', 'Blue', 'Pink'):
-        av = parse(AVATAR_TONES[col])[0]
+        top, bot = avatar_pair(AVATAR_TONES[col])
         ov['avatar_nameInMessage' + col] = nm[col]          # group sender names + folder tags
-        ov['avatar_background' + col] = mix(WHITE, av, 0.22)
-        ov['avatar_background2' + col] = av
+        ov['avatar_background' + col] = top
+        ov['avatar_background2' + col] = bot
     ov.update({
         # emoji status / verified badge next to names (chat header and lists)
         'profile_verifiedBackground': A, 'profile_verifiedCheck': ON,
@@ -578,8 +591,8 @@ def android_overrides(spec, P):
         'chat_attachPermissionMark': T['danger'], 'chat_attachPermissionImage': T['muted'],
         'chat_attachPermissionText': T['muted'], 'chat_attachEmptyImage': T['muted'],
         # story rings follow the theme
-        'stories_circle1': parse(sv[0])[0], 'stories_circle2': parse(sv[1])[0],
-        'stories_circle_dialog1': parse(sv[0])[0], 'stories_circle_dialog2': parse(sv[1])[0],
+        'stories_circle1': parse(spec['story_ring'][0])[0], 'stories_circle2': parse(spec['story_ring'][1])[0],
+        'stories_circle_dialog1': parse(spec['story_ring'][0])[0], 'stories_circle_dialog2': parse(spec['story_ring'][1])[0],
         # admin / owner tags, topics, invite
         'chat_tagAdmin': T['brand'], 'chat_tagCreator': BRAND_DARK if not d else A,
         'topics_unreadCounter': A, 'topics_unreadCounterMuted': P['muted_badge'],
@@ -732,7 +745,7 @@ def tdesk_overrides(spec, P):
         'historyComposeButtonBgRipple': P['ripple'], 'historyPinnedBg': P['panel'],
         'historyReplyBg': P['panel'], 'historyReplyIconFg': BRAND, 'historyToDownBg': P['panel'],
         'msgInBg': P['bubble_in'], 'msgInBgSelected': P['bubble_in_sel'],
-        'msgOutBg': P['bubble_out'], 'msgOutBgSelected': P['bubble_out_sel'],
+        'msgOutBg': P['bubble_out'] if not d else mix(BLACK, P['bubble_out'], 0.14), 'msgOutBgSelected': P['bubble_out_sel'],
         'historyTextInFg': T['normal'], 'historyTextOutFg': out_text,
         'msgInDateFg': P['tertiary'], 'msgOutDateFg': P['out_time'],
         'msgInDateFgSelected': P['tertiary'], 'msgOutDateFgSelected': P['out_time'],
@@ -799,9 +812,9 @@ def tdesk_overrides(spec, P):
            enumerate(['Red', 'Green', 'Yellow', 'Blue', 'Violet', 'Pink', 'Cyan', 'Orange'], 1)},
         **{f'historyPeer{i}NameFgSelected': ensure_contrast(parse(spec['names'][c_])[0], [P['list'], P['bubble_in']], 4.5) for i, c_ in
            enumerate(['Red', 'Green', 'Yellow', 'Blue', 'Violet', 'Pink', 'Cyan', 'Orange'], 1)},
-        **{f'historyPeer{i}UserpicBg': mix(WHITE, parse(AVATAR_TONES[c_])[0], 0.22) for i, c_ in
+        **{f'historyPeer{i}UserpicBg': avatar_pair(AVATAR_TONES[c_])[0] for i, c_ in
            enumerate(['Red', 'Green', 'Yellow', 'Blue', 'Violet', 'Pink', 'Cyan', 'Orange'], 1)},
-        **{f'historyPeer{i}UserpicBg2': parse(AVATAR_TONES[c_])[0] for i, c_ in
+        **{f'historyPeer{i}UserpicBg2': avatar_pair(AVATAR_TONES[c_])[1] for i, c_ in
            enumerate(['Red', 'Green', 'Yellow', 'Blue', 'Violet', 'Pink', 'Cyan', 'Orange'], 1)},
         **{k_: parse(AVATAR_TONES[c_])[0] for k_, c_ in (('settingsIconBg1', 'Red'), ('settingsIconBg2', 'Green'),
             ('settingsIconBg3', 'Orange'), ('settingsIconBg4', 'Cyan'), ('settingsIconBg5', 'Blue'),
@@ -949,7 +962,7 @@ def build_ios(spec, P):
         search=ios_hex(P['search']), pinned=ios_hex(mix(BLACK if not d else WHITE, base, 0.02)),
         selected=ios_hex(mix(A, base, 0.2)), divider=ios_hex(P['divider']), sectionSep=ios_hex(P['divider']),
         switchFrame=ios_hex(mix(P['muted'], base, 0.35)), scroll=ios_hex(P['muted'], 0x66),
-        sv0=ios_hex(spec['saved_avatar'][0]), sv1=ios_hex(spec['saved_avatar'][1]),
+        sv0=ios_hex(spec['saved_avatar'][0]), sv1=ios_hex(spec['saved_avatar'][1]), ring0=ios_hex(spec['story_ring'][0]), ring1=ios_hex(spec['story_ring'][1]),
         inBubble=ios_hex(P['bubble_in']), inBubbleSel=ios_hex(P['bubble_in_sel']),
         out0=ios_hex(spec['out_grad'][0]), out1=ios_hex(spec['out_grad'][1]), out2=ios_hex(spec['out_grad'][2]), out3=ios_hex(spec['out_grad'][3]), outSel=ios_hex(P['bubble_out_sel']),
         outText=ios_hex(P['normal'] if not d else P['header']), outText2=ios_hex(spec['out_text2']),
@@ -993,7 +1006,7 @@ for name, spec in THEMES.items():
         c_a, c_b = parse(spec['wall_top'])[0], parse(spec['wall_bottom'])[0]
         spec['wall4'] = [hexc(c_b), hexc(mix(c_b, c_a, 0.75)), hexc(c_a), hexc(mix(c_b, c_a, 0.25))]
     else:
-        spec['wall4'] = [hexc(c_a), hexc(c_b), hexc(c_a), hexc(c_b)]
+        spec['wall4'] = list(spec['wall_light'])
     BRAND = parse(spec['accent'])[0]
     BRAND_DARK = parse(spec['accent_dark'])[0]
     P = palette(spec)

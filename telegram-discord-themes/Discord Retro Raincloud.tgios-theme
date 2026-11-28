@@ -10,8 +10,8 @@ intro:
   dot: 4e5058
 passcode:
   bg:
-    top: acc8d8
-    bottom: acc8d8
+    top: b8cfdd
+    bottom: a0c0d2
   button: f7f7fc
 root:
   statusBar: black
@@ -186,8 +186,8 @@ chatList:
     foreground: ffffff
   onlineDot: 24934f
   storyUnseen:
-    top: 8b97dc
-    bottom: 6b78c4
+    top: 6f7183
+    bottom: 8791c9
   storyUnseenPrivate:
     top: 24934f
     bottom: 6b78c4
@@ -195,7 +195,7 @@ chatList:
     top: 8b8ea1
     bottom: 8b8ea1
 chat:
-  defaultWallpaper: acc8d8 c9c9e2 acc8d8 c9c9e2 motion
+  defaultWallpaper: b8cfdd c2c1dd a0c0d2 c9c9e2 motion
   animateMessageColors: true
   message:
     incoming:
@@ -262,15 +262,15 @@ chat:
     outgoing:
       bubble:
         withWp:
-          bg: d6e2f2
-          gradientBg: e4def5
+          bg: d3e1f4
+          gradientBg: e4dbf6
           bgList:
-            0: d6e2f2
-            1: e4def5
-            2: dbe7f1
-            3: e0dcf3
-          highlightedBg: d3d3e0
-          stroke: e0e0ed
+            0: d3e1f4
+            1: e4dbf6
+            2: d5e7f1
+            3: e9dff7
+          highlightedBg: c3c7e0
+          stroke: d9dcf2
           reactionInactiveBg: 2e6b78c4
           reactionInactiveFg: 434d93
           reactionActiveBg: 6b78c4
@@ -278,15 +278,15 @@ chat:
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
         withoutWp:
-          bg: d6e2f2
-          gradientBg: e4def5
+          bg: d3e1f4
+          gradientBg: e4dbf6
           bgList:
-            0: d6e2f2
-            1: e4def5
-            2: dbe7f1
-            3: e0dcf3
-          highlightedBg: d3d3e0
-          stroke: e0e0ed
+            0: d3e1f4
+            1: e4dbf6
+            2: d5e7f1
+            3: e9dff7
+          highlightedBg: c3c7e0
+          stroke: d9dcf2
           reactionInactiveBg: 2e6b78c4
           reactionInactiveFg: 434d93
           reactionActiveBg: 6b78c4
@@ -304,7 +304,7 @@ chat:
       accentControlDisabled: 5d6074
       mediaActiveControl: 6b78c4
       mediaInactiveControl: c3c7e0
-      mediaControlInnerBg: e0e0ed
+      mediaControlInnerBg: d9dcf2
       pendingActivity: 5d6074
       fileTitle: 434d93
       fileDescription: 5d6074

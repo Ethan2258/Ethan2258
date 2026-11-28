@@ -186,8 +186,8 @@ chatList:
     foreground: ffffff
   onlineDot: {online}
   storyUnseen:
-    top: {sv0}
-    bottom: {accent}
+    top: {ring0}
+    bottom: {ring1}
   storyUnseenPrivate:
     top: {online}
     bottom: {accent}
