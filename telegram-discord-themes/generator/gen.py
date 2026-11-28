@@ -54,9 +54,15 @@ THEMES = {
         wall_op=0.7,      # bg-overlay-home (the big app background)
         list_op=0.8,      # bg-overlay-2 (the card in the mobile screenshot)
         text=dict(header='#060607', normal='#313338', muted='#5c5e66',
-                  interactive='#4e5058', link='#006ce7', brand='#5865f2',
+                  interactive='#4e5058', link='#006ce7', brand='#4a6693',
                   online='#24934f', danger='#f23f42'),
         tint_h=240, tint_s=0.22,
+        # accent = midpoint of the two gradient colours (#3a7ba1 / #7f7eb9)
+        accent='#5c7cad', accent_dark='#4a6693',
+        # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
+        wall4=['#ccccE3', '#9cbdd0', '#d9d8ea', '#bad1de'],
+        # outgoing bubble gradient (gradient colours at 0.3 white overlay)
+        out_grad=['#76a4be', '#a5a5ce'],
     ),
     'dusk': dict(
         title='Dusk', zh='黄昏', dark=True,
@@ -68,9 +74,13 @@ THEMES = {
         wall_op=0.8,      # bg-overlay-chat
         list_op=0.8,      # bg-overlay-2 / chat
         text=dict(header='#f2f3f5', normal='#dbdee1', muted='#949ba4',
-                  interactive='#b5bac1', link='#00a8fc', brand='#949cf7',
+                  interactive='#b5bac1', link='#00a8fc', brand='#a9b6de',
                   online='#23a559', danger='#f23f42'),
         tint_h=255, tint_s=0.14,
+        accent='#7486bf', accent_dark='#5f6fa3',
+        # gradient colours at Discord's 0.6-0.7 black overlay
+        wall4=['#29202a', '#3a4154', '#1f1820', '#2c313f'],
+        out_grad=['#47384a', '#667292'],
     ),
 }
 BRAND = (0x58, 0x65, 0xf2)
@@ -126,10 +136,11 @@ def palette(spec):
     if spec['dark']:
         P['sunken'] = surface(spec, o['home'])                 # darker gaps (0.85)
         P['raised'] = surface(spec, o['o3'])                   # lighter panels (0.7)
-        P['bubble_in'] = surface(spec, 0.6)                    # lighter than wall
-        P['bubble_in_sel'] = surface(spec, o['o4'])
-        P['bubble_out'] = mix(BLACK, BRAND, 0.55)
-        P['bubble_out_sel'] = mix(BLACK, BRAND, 0.42)
+        P['bubble_in'] = surface(spec, o['o4'])                # lighter than wall (0.5)
+        P['bubble_in_sel'] = surface(spec, o['o5'])
+        g0, g1 = parse(spec['out_grad'][0])[0], parse(spec['out_grad'][1])[0]
+        P['bubble_out'] = mix(g0, g1, 0.5)
+        P['bubble_out_sel'] = mix(WHITE, P['bubble_out'], 0.08)
         P['hover'] = mix(WHITE, P['list'], 0.06)
         P['ripple'] = mix(WHITE, P['list'], 0.10)
         P['divider'] = mix(WHITE, P['list'], 0.08)
@@ -137,14 +148,15 @@ def palette(spec):
         P['menu'] = surface(spec, o['o3'])
         P['sel_overlay'] = (255, 255, 255, 0x14)
         P['muted_badge'] = parse('#4e5058')[0]
-        P['out_time'] = mix(WHITE, P['bubble_out'], 0.55)
-        P['active_row'] = mix(BLACK, BRAND, 0.45)
+        P['out_time'] = mix(WHITE, P['bubble_out'], 0.6)
+        P['active_row'] = mix(BLACK, parse(spec['accent'])[0], 0.35)
         P['service'] = (0, 0, 0, 0x66)
     else:
         P['bubble_in'] = mix(WHITE, grad_at(spec['stops'], 38), 0.94)
         P['bubble_in_sel'] = surface(spec, o['o2'])
-        P['bubble_out'] = mix(WHITE, BRAND, 0.8)
-        P['bubble_out_sel'] = mix(WHITE, BRAND, 0.68)
+        g0, g1 = parse(spec['out_grad'][0])[0], parse(spec['out_grad'][1])[0]
+        P['bubble_out'] = mix(g0, g1, 0.5)
+        P['bubble_out_sel'] = mix(BLACK, P['bubble_out'], 0.08)
         P['hover'] = mix(BLACK, P['list'], 0.04)
         P['ripple'] = mix(BLACK, P['list'], 0.08)
         P['divider'] = mix(BLACK, P['list'], 0.08)
@@ -152,8 +164,8 @@ def palette(spec):
         P['menu'] = surface(spec, o['o1'])
         P['sel_overlay'] = (0, 0, 0, 0x10)
         P['muted_badge'] = parse('#a3a6b4')[0]
-        P['out_time'] = mix(BRAND_DARK, P['bubble_out'], 0.75)
-        P['active_row'] = BRAND
+        P['out_time'] = mix(parse('#313338')[0], P['bubble_out'], 0.6)
+        P['active_row'] = parse(spec['accent'])[0]
         P['service'] = (*mix(BLACK, grad_at(spec['stops'], 5), 0.25), 0x99)
     for k, v in T.items():
         P[k] = parse(v)[0]
@@ -280,17 +292,22 @@ def android_overrides(spec, P):
         'chats_archiveIcon': WHITE, 'chats_archiveText': WHITE,
         'chats_mentionIcon': WHITE, 'chats_unreadCounterMutedText' if False else '_x': None,
         # chat
-        'chat_wallpaper': P['wall_mid'],
+        'chat_wallpaper': parse(spec['wall4'][0])[0],
+        'chat_wallpaper_gradient_to': parse(spec['wall4'][1])[0],
+        'key_chat_wallpaper_gradient_to2': parse(spec['wall4'][2])[0],
+        'key_chat_wallpaper_gradient_to3': parse(spec['wall4'][3])[0],
+        'chat_outBubbleGradient': parse(spec['out_grad'][1])[0],
+        'chat_outBubbleGradientSelectedOverlay': (0, 0, 0, 0x14),
         'chat_inBubble': P['bubble_in'], 'chat_inBubbleSelected': P['bubble_in_sel'],
-        'chat_outBubble': P['bubble_out'], 'chat_outBubbleSelected': P['bubble_out_sel'],
+        'chat_outBubble': parse(spec['out_grad'][0])[0], 'chat_outBubbleSelected': P['bubble_out_sel'],
         'chat_messageTextIn': T['normal'], 'chat_messageTextOut': T['normal'] if not d else T['header'],
-        'chat_messageLinkIn': T['link'], 'chat_messageLinkOut': T['link'] if not d else parse('#c9cdfb')[0],
+        'chat_messageLinkIn': T['link'], 'chat_messageLinkOut': T['link'] if not d else parse('#d3dbf2')[0],
         'chat_inTimeText': T['muted'], 'chat_outTimeText': P['out_time'],
         'chat_inTimeSelectedText': T['muted'], 'chat_outTimeSelectedText': P['out_time'],
-        'chat_outSentCheck': T['brand'] if not d else parse('#c9cdfb')[0],
-        'chat_outSentCheckRead': T['brand'] if not d else parse('#c9cdfb')[0],
-        'chat_outSentCheckSelected': T['brand'] if not d else parse('#c9cdfb')[0],
-        'chat_outSentCheckReadSelected': T['brand'] if not d else parse('#c9cdfb')[0],
+        'chat_outSentCheck': T['brand'] if not d else parse('#d3dbf2')[0],
+        'chat_outSentCheckRead': T['brand'] if not d else parse('#d3dbf2')[0],
+        'chat_outSentCheckSelected': T['brand'] if not d else parse('#d3dbf2')[0],
+        'chat_outSentCheckReadSelected': T['brand'] if not d else parse('#d3dbf2')[0],
         'chat_outSentClock': P['out_time'], 'chat_inSentClock': T['muted'],
         'chat_inReplyLine': BRAND, 'chat_outReplyLine': BRAND if not d else T['brand'],
         'chat_inReplyNameText': T['brand'], 'chat_outReplyNameText': BRAND_DARK if not d else T['brand'],
@@ -346,7 +363,7 @@ def android_overrides(spec, P):
         'inappPlayerTitle': T['normal'], 'inappPlayerPerformer': T['muted'],
         'inappPlayerClose': T['interactive'],
         'returnToCallBackground': BRAND, 'undo_background': mix(BLACK, P['raised'], 0.75 if not d else 0.2),
-        'undo_cancelColor': T['brand'] if d else parse('#949cf7')[0], 'undo_infoColor': WHITE,
+        'undo_cancelColor': T['brand'] if d else T['brand'], 'undo_infoColor': WHITE,
         'location_sendLocationBackground': BRAND, 'location_sendLiveLocationBackground': T['danger'],
         'sharedMedia_linkPlaceholder': P['sunken'], 'sharedMedia_linkPlaceholderText': T['muted'],
         'stickers_menu': T['muted'], 'stickers_menuSelector': P['sel_overlay'],
@@ -389,10 +406,9 @@ def build_android(name, spec, P, wall):
     for k, v in android_overrides(spec, P).items():
         out[k] = v
     out.pop('wallpaperFileOffset', None)
-    buf = io.BytesIO()
-    wall.save(buf, 'JPEG', quality=93, subsampling=0, optimize=True)
-    lines = [f'{k}={argb_hex(v)}' for k, v in sorted(out.items())]
-    data = ('\n'.join(lines) + '\nWPS\n').encode() + buf.getvalue() + b'\nWPE\n'
+    out['chat_outBubbleGradientAnimated'] = 0
+    lines = [f'{k}={argb_hex(v)}' if k != 'chat_outBubbleGradientAnimated' else f'{k}=0' for k, v in sorted(out.items())]
+    data = ('\n'.join(lines) + '\n').encode()
     path = os.path.join(OUT, f'Discord {spec["title"]}.attheme')
     open(path, 'wb').write(data)
     return path, len(out)
@@ -449,9 +465,9 @@ def tdesk_overrides(spec, P):
         'historyTextInFg': T['normal'], 'historyTextOutFg': out_text,
         'msgInDateFg': T['muted'], 'msgOutDateFg': P['out_time'],
         'msgInDateFgSelected': T['muted'], 'msgOutDateFgSelected': P['out_time'],
-        'historyOutIconFg': T['brand'] if not d else parse('#c9cdfb')[0],
-        'historyOutIconFgSelected': T['brand'] if not d else parse('#c9cdfb')[0],
-        'historyLinkInFg': T['link'], 'historyLinkOutFg': T['link'] if not d else parse('#c9cdfb')[0],
+        'historyOutIconFg': T['brand'] if not d else parse('#d3dbf2')[0],
+        'historyOutIconFgSelected': T['brand'] if not d else parse('#d3dbf2')[0],
+        'historyLinkInFg': T['link'], 'historyLinkOutFg': T['link'] if not d else parse('#d3dbf2')[0],
         'msgInReplyBarColor': BRAND, 'msgOutReplyBarColor': BRAND if not d else T['brand'],
         'msgInServiceFg': T['brand'], 'msgOutServiceFg': BRAND_DARK if not d else T['brand'],
         'msgServiceBg': P['service'], 'msgServiceFg': WHITE,
@@ -497,25 +513,22 @@ def build_desktop(name, spec, P, wall):
     for k, v in ov.items():
         if k not in keys:
             pass  # unknown to this palette version; skip
-    buf = io.BytesIO()
-    wall.save(buf, 'JPEG', quality=93, subsampling=0, optimize=True)
     path = os.path.join(OUT, f'Discord {spec["title"]}.tdesktop-theme')
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('colors.tdesktop-theme', '\n'.join(lines) + '\n')
-        z.writestr('background.jpg', buf.getvalue())
     return path, len(base)
 
 
 # ---------------------------------------------------------------- main
 summary = {}
 for name, spec in THEMES.items():
+    BRAND = parse(spec['accent'])[0]
+    BRAND_DARK = parse(spec['accent_dark'])[0]
     P = palette(spec)
-    wall_phone = render(spec, 1440, 3200, spec['wall_op'])
-    wall_desk = render(spec, 2560, 1600, spec['wall_op'])
-    wall_phone.save(os.path.join(OUT, f'Discord {spec["title"]} wallpaper (phone).png'))
-    wall_desk.save(os.path.join(OUT, f'Discord {spec["title"]} wallpaper (desktop).png'))
-    a = build_android(name, spec, P, wall_phone)
-    d = build_desktop(name, spec, P, wall_desk)
+    a = build_android(name, spec, P, None)
+    d = build_desktop(name, spec, P, None)
+    P['wall4'] = spec['wall4']; P['out_grad'] = spec['out_grad']; P['accent'] = spec['accent']
+    P['bg_link'] = 'https://t.me/bg/' + '~'.join(c.lstrip('#').lower() for c in spec['wall4'])
     summary[name] = dict(android=a, desktop=d, P={k: (tdesk_hex(v) if isinstance(v, tuple) else v) for k, v in P.items()})
     print(spec['title'], a, d)
     for k, v in summary[name]['P'].items():
