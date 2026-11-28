@@ -256,6 +256,13 @@ def desktop(P, title):
     d.line((420, 0, 420, DH), fill=k('shadowFg')[:3] + (40,), width=1)
     d.rectangle((420, 0, DW, 60), fill=k('topBarBg'))
     d.text((440, 10), '我的收藏', fill=k('dialogsNameFg'), font=f(20)); d.text((440, 36), '3 个文件', fill=k('windowSubTextFg'), font=f(14))
+    # selection-mode buttons (forward / delete with counter), as in the screenshot
+    bx = 900
+    for lab in ('转发', '删除'):
+        d.rounded_rectangle((bx, 12, bx + 112, 50), 8, fill=k('activeButtonBg'))
+        d.text((bx + 22, 19), lab, fill=k('activeButtonFg'), font=f(18))
+        d.text((bx + 76, 19), '1', fill=k('activeButtonSecondaryFg'), font=f(18))
+        bx += 126
     y = 380
     for name, size in (('Dusk.attheme', '62.0 KB'), ('Retro-Raincloud.attheme', '273.8 KB'), ('Discord Retro Raincloud.attheme', '28.0 KB')):
         box = (DW - 420, y, DW - 24, y + 64)

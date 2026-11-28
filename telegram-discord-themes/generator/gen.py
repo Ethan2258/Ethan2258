@@ -12,6 +12,8 @@ import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from fixers import fix_android, fix_desktop, fix_ios
 SRC = os.path.join(HERE, 'src')
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out')
 os.makedirs(OUT, exist_ok=True)
@@ -87,7 +89,7 @@ THEMES = {
         tones=dict(gallery='#6b78c4', file='#4f8fb5', location='#4f9e8c', contact='#c4936b',
                    poll='#8d7cc4', audio='#c46b8e'),
         out_text2='#6f7596', out_accent='#4c58a0', bubble_in='#fbfbfe',
-        service=(76, 88, 140, 0x99),
+        service=(52, 60, 104, 0xb8),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
         wall_ff_op=0.58,
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
@@ -646,6 +648,14 @@ def build_android(name, spec, P, wall):
     for k, v in android_overrides(spec, P).items():
         out[k] = v
     out.pop('wallpaperFileOffset', None)
+    def norm(v):
+        if isinstance(v, int):
+            return ((v >> 16) & 255, (v >> 8) & 255, v & 255, (v >> 24) & 255)
+        return tuple(v) if len(v) == 4 else tuple(v) + (255,)
+    colors = {k: norm(v) for k, v in out.items()}
+    repaired = fix_android(colors)
+    out.update(repaired)
+    print(f'   android {spec["title"]}: {len(repaired)} contrast repairs', sorted(repaired)[:60])
     out['chat_outBubbleGradientAnimated'] = 1
     lines = [f'{k}={argb_hex(v)}' if k != 'chat_outBubbleGradientAnimated' else f'{k}=1' for k, v in sorted(out.items())]
     data = ('\n'.join(lines) + '\n').encode()
@@ -747,6 +757,9 @@ def tdesk_overrides(spec, P):
         'dialogsSentIconFgActive': T['brand'], 'dialogsUnreadBgMutedActive': P['muted_badge'],
         'dialogsDraftFgActive': T['danger'], 'dialogsVerifiedIconBgActive': BRAND,
         'activeButtonFg': parse(spec['on_accent'])[0], 'activeButtonFgOver': parse(spec['on_accent'])[0],
+        'activeButtonSecondaryFg': mix(parse(spec['on_accent'])[0], BRAND, 0.72),
+        'activeButtonSecondaryFgOver': mix(parse(spec['on_accent'])[0], BRAND_DARK, 0.72),
+        'windowFgActive': WHITE,
         'dialogsUnreadFg': parse(spec['on_accent'])[0], 'sideBarBadgeFg': parse(spec['on_accent'])[0],
         'historyToDownBg': P['raised'], 'shadowFg': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x40),
         'rankAdminFg': T['brand'], 'rankOwnerFg': BRAND_DARK if not d else BRAND,
@@ -801,10 +814,45 @@ def build_desktop(name, spec, P, wall):
         else:
             val = v  # reference to another key: keep
         lines.append(f'{k}: {val};')
-    light_keys = {k for k, _ in tdesk_base(False)}
+    light_base = tdesk_base(False)
+    light_keys = {k for k, _ in light_base}
     for k, v in ov.items():
         if k not in keys and k in light_keys:
             lines.append(f'{k}: {tdesk_hex(v)};')   # keys the base theme lacks would otherwise fall back to light defaults
+    final = dict(re.findall(r'^(\w+): ([#\w]+);', '\n'.join(lines), re.M))
+    fallback = dict(light_base)
+    def get(k, depth=0):
+        v = final.get(k, fallback.get(k))
+        if v is None or depth > 30:
+            return None
+        if v.startswith('#'):
+            rgb, a = parse(v)
+            return tuple(rgb) + (a,)
+        return get(v, depth + 1)
+    repaired = fix_desktop(get, set(final) | light_keys)
+    print(f'   desktop {spec["title"]}: {len(repaired)} contrast repairs', sorted(repaired))
+    idx = {re.match(r'^(\w+):', l).group(1): i for i, l in enumerate(lines) if re.match(r'^\w+:', l)}
+    # freeze keys that merely reference a repaired key, so a repair never ripples into other places
+    def chain(k, depth=0):
+        v = final.get(k, fallback.get(k))
+        if v is None or v.startswith('#') or depth > 30:
+            return []
+        return [v] + chain(v, depth + 1)
+    for k in list(set(final) | light_keys):
+        if k in repaired:
+            continue
+        if any(r in repaired for r in chain(k)):
+            old = get(k)
+            val = hexc(old[:3]) + ('' if old[3] == 255 else '%02x' % old[3])
+            if k in idx:
+                lines[idx[k]] = f'{k}: {val};'
+            else:
+                lines.append(f'{k}: {val};'); idx[k] = len(lines) - 1
+    for k, v in repaired.items():
+        if k in idx:
+            lines[idx[k]] = f'{k}: {hexc(v)};'
+        else:
+            lines.append(f'{k}: {hexc(v)};')
     buf = io.BytesIO()
     tg_freeform(spec['wall4'], 2560, 1600).save(buf, 'JPEG', quality=94, subsampling=0, optimize=True)
     path = os.path.join(OUT, f'Discord {spec["title"]}.tdesktop-theme')
@@ -851,7 +899,9 @@ def build_ios(spec, P):
     )
     tpl = open(os.path.join(HERE, 'ios_template.tgios-theme'), encoding='utf-8').read()
     path = os.path.join(OUT, f'Discord {spec["title"]}.tgios-theme')
-    open(path, 'w', encoding='utf-8').write(tpl.format(**V))
+    text, rep_ = fix_ios(tpl.format(**V), V['list'], [parse(c_)[0] for c_ in spec['wall4']])
+    print(f'   ios {spec["title"]}: {len(rep_)} contrast repairs', rep_)
+    open(path, 'w', encoding='utf-8').write(text)
     return path
 
 

@@ -89,19 +89,19 @@ list:
       fg: 14131c
     neutral2:
       bg: f0a03c
-      fg: ffffff
+      fg: 5e5e5e
     destructive:
       bg: f2555a
       fg: ffffff
     constructive:
       bg: 3dbf74
-      fg: ffffff
+      fg: 575757
     accent:
       bg: 8b97e0
       fg: 14131c
     warning:
       bg: f0a03c
-      fg: ffffff
+      fg: 5e5e5e
     inactive:
       bg: 77758e
       fg: ffffff
@@ -160,13 +160,13 @@ chatList:
   pendingIndicator: 9a9cb0
   failedFill: f2555a
   failedFg: ffffff
-  muteIcon: 809a9cb0
+  muteIcon: 656576
   unreadBadgeActiveBg: 8b97e0
   unreadBadgeActiveText: 14131c
   unreadBadgeInactiveBg: 77758e
   unreadBadgeInactiveText: ffffff
   reactionBadgeActiveBg: f2555a
-  pinnedBadge: 809a9cb0
+  pinnedBadge: 656576
   pinnedSearchBar: 2b2939
   regularSearchBar: 2b2939
   sectionHeaderBg: 15141d

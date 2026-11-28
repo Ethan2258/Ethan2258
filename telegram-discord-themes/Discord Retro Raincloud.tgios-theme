@@ -74,8 +74,8 @@ list:
   disclosureArrow: 805c5e66
   sectionHeaderText: 5c5e66
   freeText: 5c5e66
-  freeTextError: f23f42
-  freeTextSuccess: 24934f
+  freeTextError: f12c2f
+  freeTextSuccess: 238f4d
   freeMonoIcon: 5c5e66
   switch:
     frame: b5b6c0
@@ -89,7 +89,7 @@ list:
       fg: ffffff
     neutral2:
       bg: f0a03c
-      fg: ffffff
+      fg: 5e5e5e
     destructive:
       bg: f23f42
       fg: ffffff
@@ -101,7 +101,7 @@ list:
       fg: ffffff
     warning:
       bg: f0a03c
-      fg: ffffff
+      fg: 5e5e5e
     inactive:
       bg: 8b8ea1
       fg: ffffff
@@ -160,13 +160,13 @@ chatList:
   pendingIndicator: 5c5e66
   failedFill: f23f42
   failedFg: ffffff
-  muteIcon: 805c5e66
+  muteIcon: 80818f
   unreadBadgeActiveBg: 6b78c4
   unreadBadgeActiveText: ffffff
   unreadBadgeInactiveBg: 8b8ea1
   unreadBadgeInactiveText: ffffff
   reactionBadgeActiveBg: f23f42
-  pinnedBadge: 805c5e66
+  pinnedBadge: 80818f
   pinnedSearchBar: dcdce9
   regularSearchBar: dcdce9
   sectionHeaderBg: dddde9
@@ -249,8 +249,8 @@ chat:
         barPositive: 24934f
         barNegative: f23f42
       actionButtonsBg:
-        withWp: 994c588c
-        withoutWp: 994c588c
+        withWp: b8343c68
+        withoutWp: b8343c68
       actionButtonsStroke:
         withWp: 00000000
         withoutWp: 00000000
@@ -320,8 +320,8 @@ chat:
         barPositive: 24934f
         barNegative: f23f42
       actionButtonsBg:
-        withWp: 994c588c
-        withoutWp: 994c588c
+        withWp: b8343c68
+        withoutWp: b8343c68
       actionButtonsStroke:
         withWp: 00000000
         withoutWp: 00000000
@@ -359,8 +359,8 @@ chat:
     mediaDateAndStatusBg: 7f000000
     mediaDateAndStatusText: ffffff
     shareButtonBg:
-      withWp: 994c588c
-      withoutWp: 994c588c
+      withWp: b8343c68
+      withoutWp: b8343c68
     shareButtonStroke:
       withWp: 00000000
       withoutWp: 00000000
@@ -379,27 +379,27 @@ chat:
       fg: ffffff
     mediaHighlightOverlay: 99ffffff
     stickerPlaceholder:
-      withWp: 994c588c
-      withoutWp: 994c588c
+      withWp: b8343c68
+      withoutWp: b8343c68
     stickerPlaceholderShimmer:
       withWp: 19ffffff
       withoutWp: 19ffffff
   serviceMessage:
     components:
       withDefaultWp:
-        bg: 994c588c
+        bg: b8343c68
         primaryText: ffffff
         linkHighlight: 1effffff
         scam: f23f42
-        dateFillStatic: 994c588c
-        dateFillFloat: 994c588c
+        dateFillStatic: b8343c68
+        dateFillFloat: b8343c68
       withCustomWp:
-        bg: 994c588c
+        bg: b8343c68
         primaryText: ffffff
         linkHighlight: 1effffff
         scam: f23f42
-        dateFillStatic: 994c588c
-        dateFillFloat: 994c588c
+        dateFillStatic: b8343c68
+        dateFillFloat: b8343c68
     unreadBarBg: f2f2f8
     unreadBarStroke: f2f2f8
     unreadBarText: 4c58a0
