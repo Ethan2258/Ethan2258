@@ -79,8 +79,8 @@ THEMES = {
         op=dict(o1=0.9, o2=0.8, o3=0.7, o4=0.6, o5=0.3, chat=0.9, home=0.7, card=0.9),
         wall_op=0.7,      # bg-overlay-home (the big app background)
         list_op=0.8,      # bg-overlay-2 (the card in the mobile screenshot)
-        text=dict(header='#060607', normal='#313338', muted='#5c5e66',
-                  interactive='#4e5058', link='#4c58a0', brand='#4c58a0',
+        text=dict(header='#060607', normal='#1f2026', muted='#4e5058',
+                  interactive='#3c3e45', link='#4c58a0', brand='#4c58a0',
                   online='#24934f', danger='#f23f42'),
         tint_h=240, tint_s=0.22,
         # accent = midpoint of the two gradient colours (#3a7ba1 / #7f7eb9)
@@ -89,7 +89,7 @@ THEMES = {
         surfaces=dict(search='#dcdce9'),
         tones=dict(gallery='#6b78c4', file='#4f8fb5', location='#4f9e8c', contact='#c4936b',
                    poll='#8d7cc4', audio='#c46b8e'),
-        out_text2='#6f7596', out_accent='#434d93', bubble_in='#fbfbfe',
+        out_text2='#5d6386', out_accent='#434d93', bubble_in='#fbfbfe',
         service=(52, 60, 104, 0xb8),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
         wall_ff_op=0.58,
@@ -107,8 +107,8 @@ THEMES = {
         op=dict(o1=0.85, o2=0.8, o3=0.7, o4=0.5, o5=0.4, chat=0.8, home=0.85, card=0.8),
         wall_op=0.8,      # bg-overlay-chat
         list_op=0.8,      # bg-overlay-2 / chat
-        text=dict(header='#f2f3f7', normal='#dcdde6', muted='#9a9cb0',
-                  interactive='#b9bbcc', link='#a8b4ff', brand='#b4bdf0',
+        text=dict(header='#f7f8fb', normal='#e6e7ee', muted='#a8aabd',
+                  interactive='#c4c6d4', link='#a8b4ff', brand='#b4bdf0',
                   online='#3dbf74', danger='#f2555a'),
         # surfaces: dusk purple-navy instead of neutral grey/black; search fields sit one step lighter
         surfaces=dict(list='#1c1a26', raised='#282636', sunken='#15141d', step='#24222f',
@@ -121,7 +121,7 @@ THEMES = {
         tint_h=255, tint_s=0.14,
         accent='#8b97e0', accent_dark='#7482cc', on_accent='#14131c',
         title_color='#c3cbf5', saved_avatar=['#8a96dc', '#5f6bb5'],
-        out_text2='#b3b7d6', out_accent='#c9d0ff', bubble_in=None,
+        out_text2='#bfc3e0', out_accent='#c9d0ff', bubble_in=None,
         service=(18, 16, 28, 0x99),
         # gradient colours at Discord's 0.6-0.7 black overlay
         wall_ff_op=0.62,
