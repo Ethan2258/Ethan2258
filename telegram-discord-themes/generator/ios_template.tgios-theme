@@ -38,6 +38,8 @@ root:
     badgeFill: {accent}
     badgeStroke: {accent}
     badgeText: {onAccent}
+    clearButtonBackground: {raised}
+    clearButtonForeground: {interactive}
     segmentedBg: {sunken}
     segmentedFg: {raised}
     segmentedText: {header}
@@ -45,7 +47,7 @@ root:
   searchBar:
     background: {list}
     accent: {brand}
-    inputFill: {sunken}
+    inputFill: {search}
     inputText: {normal}
     inputPlaceholderText: {muted}
     inputIcon: {muted}
@@ -54,7 +56,9 @@ root:
   keyboard: {keyboard}
 list:
   blocksBg: {sunken}
+  modalBlocksBg: {sunken}
   plainBg: {list}
+  modalPlainBg: {list}
   primaryText: {normal}
   secondaryText: {muted}
   disabledText: {muted_a}
@@ -63,6 +67,7 @@ list:
   destructive: {danger}
   placeholderText: {muted}
   itemBlocksBg: {list}
+  itemModalBlocksBg: {list}
   itemHighlightedBg: {step}
   blocksSeparator: {divider}
   plainSeparator: {divider}
@@ -106,7 +111,13 @@ list:
     fg: {onAccent}
   controlSecondary: {muted_a}
   freeInputField:
-    bg: {sunken}
+    bg: {search}
+    stroke: {divider}
+    placeholder: {muted}
+    primary: {normal}
+    control: {muted}
+  freePlainInputField:
+    bg: {search}
     stroke: {divider}
     placeholder: {muted}
     primary: {normal}
@@ -120,11 +131,16 @@ list:
     color2: {accentSoft}
     color3: {sunken}
   itemInputField:
-    bg: {sunken}
-    stroke: {sunken}
+    bg: {search}
+    stroke: {search}
     placeholder: {muted}
     primary: {normal}
     control: {muted}
+  paymentOption:
+    inactiveFill: {accentFaint}
+    inactiveForeground: {brand}
+    activeFill: {accent}
+    activeForeground: {onAccent}
 chatList:
   bg: {list}
   itemSeparator: {divider}
@@ -151,8 +167,8 @@ chatList:
   unreadBadgeInactiveText: ffffff
   reactionBadgeActiveBg: {danger}
   pinnedBadge: {muted_a}
-  pinnedSearchBar: {sunken}
-  regularSearchBar: {sunken}
+  pinnedSearchBar: {search}
+  regularSearchBar: {search}
   sectionHeaderBg: {sunken}
   sectionHeaderText: {muted}
   verifiedIconBg: {accent}
@@ -169,6 +185,15 @@ chatList:
       bottom: {muted}
     foreground: ffffff
   onlineDot: {online}
+  storyUnseen:
+    top: {sv0}
+    bottom: {accent}
+  storyUnseenPrivate:
+    top: {online}
+    bottom: {accent}
+  storySeen:
+    top: {muted_badge}
+    bottom: {muted_badge}
 chat:
   defaultWallpaper: {wallpaper}
   animateMessageColors: false
@@ -205,6 +230,7 @@ chat:
       textHighlight: ffe438
       accentText: {brand}
       accentControl: {brand}
+      accentControlDisabled: {muted_a}
       mediaActiveControl: {accent}
       mediaInactiveControl: {accentSoft}
       mediaControlInnerBg: {inBubble}
@@ -265,6 +291,7 @@ chat:
       textHighlight: ffe438
       accentText: {outAccent}
       accentControl: {outAccent}
+      accentControlDisabled: {outText2}
       mediaActiveControl: {accent}
       mediaInactiveControl: {accentSoft}
       mediaControlInnerBg: {out0}
@@ -371,16 +398,17 @@ chat:
       withoutWp: ffffff
   inputPanel:
     panelBg: {list_a}
+    panelBgNoWallpaper: {list}
     panelSeparator: {divider}
     panelControlAccent: {accent}
-    panelControl: {interactive}
+    panelControl_v2: {interactive}
     panelControlDisabled: {muted_a}
     panelControlDestructive: {danger}
     inputBg: {raised}
     inputStroke: {divider}
-    inputPlaceholder: {muted}
-    inputText: {normal}
-    inputControl: {muted}
+    inputPlaceholder_v2: {muted}
+    inputText_v2: {normal}
+    inputControl_v2: {muted}
     actionControlBg: {accent}
     actionControlFg: {onAccent}
     primaryText: {normal}
@@ -461,6 +489,11 @@ contextMenu:
   primary: {normal}
   secondary: {muted}
   destructive: {danger}
+  badgeFill: {accent}
+  badgeForeground: {onAccent}
+  badgeInactiveFill: {muted_badge}
+  badgeInactiveForeground: ffffff
+  extractedTint: {raised}
 notification:
   bg: {raised}
   primaryText: {normal}

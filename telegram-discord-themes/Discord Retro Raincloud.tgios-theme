@@ -38,6 +38,8 @@ root:
     badgeFill: 6b78c4
     badgeStroke: 6b78c4
     badgeText: ffffff
+    clearButtonBackground: f2f2f8
+    clearButtonForeground: 4e5058
     segmentedBg: dddde9
     segmentedFg: f2f2f8
     segmentedText: 060607
@@ -45,7 +47,7 @@ root:
   searchBar:
     background: e5e5f1
     accent: 4c58a0
-    inputFill: dddde9
+    inputFill: dcdce9
     inputText: 313338
     inputPlaceholderText: 5c5e66
     inputIcon: 5c5e66
@@ -54,7 +56,9 @@ root:
   keyboard: light
 list:
   blocksBg: dddde9
+  modalBlocksBg: dddde9
   plainBg: e5e5f1
+  modalPlainBg: e5e5f1
   primaryText: 313338
   secondaryText: 5c5e66
   disabledText: 805c5e66
@@ -63,6 +67,7 @@ list:
   destructive: f23f42
   placeholderText: 5c5e66
   itemBlocksBg: e5e5f1
+  itemModalBlocksBg: e5e5f1
   itemHighlightedBg: dddde9
   blocksSeparator: d3d3de
   plainSeparator: d3d3de
@@ -106,7 +111,13 @@ list:
     fg: ffffff
   controlSecondary: 805c5e66
   freeInputField:
-    bg: dddde9
+    bg: dcdce9
+    stroke: d3d3de
+    placeholder: 5c5e66
+    primary: 313338
+    control: 5c5e66
+  freePlainInputField:
+    bg: dcdce9
     stroke: d3d3de
     placeholder: 5c5e66
     primary: 313338
@@ -120,11 +131,16 @@ list:
     color2: b4badf
     color3: dddde9
   itemInputField:
-    bg: dddde9
-    stroke: dddde9
+    bg: dcdce9
+    stroke: dcdce9
     placeholder: 5c5e66
     primary: 313338
     control: 5c5e66
+  paymentOption:
+    inactiveFill: 2e6b78c4
+    inactiveForeground: 4c58a0
+    activeFill: 6b78c4
+    activeForeground: ffffff
 chatList:
   bg: e5e5f1
   itemSeparator: d3d3de
@@ -151,8 +167,8 @@ chatList:
   unreadBadgeInactiveText: ffffff
   reactionBadgeActiveBg: f23f42
   pinnedBadge: 805c5e66
-  pinnedSearchBar: dddde9
-  regularSearchBar: dddde9
+  pinnedSearchBar: dcdce9
+  regularSearchBar: dcdce9
   sectionHeaderBg: dddde9
   sectionHeaderText: 5c5e66
   verifiedIconBg: 6b78c4
@@ -169,6 +185,15 @@ chatList:
       bottom: 5c5e66
     foreground: ffffff
   onlineDot: 24934f
+  storyUnseen:
+    top: 8b97dc
+    bottom: 6b78c4
+  storyUnseenPrivate:
+    top: 24934f
+    bottom: 6b78c4
+  storySeen:
+    top: a3a6b4
+    bottom: a3a6b4
 chat:
   defaultWallpaper: acc8d8 c9c9e2 acc8d8 c9c9e2 motion
   animateMessageColors: false
@@ -205,6 +230,7 @@ chat:
       textHighlight: ffe438
       accentText: 4c58a0
       accentControl: 4c58a0
+      accentControlDisabled: 805c5e66
       mediaActiveControl: 6b78c4
       mediaInactiveControl: b4badf
       mediaControlInnerBg: fbfbfe
@@ -265,6 +291,7 @@ chat:
       textHighlight: ffe438
       accentText: 4c58a0
       accentControl: 4c58a0
+      accentControlDisabled: 6f7596
       mediaActiveControl: 6b78c4
       mediaInactiveControl: b4badf
       mediaControlInnerBg: d9e4f2
@@ -371,16 +398,17 @@ chat:
       withoutWp: ffffff
   inputPanel:
     panelBg: ebe5e5f1
+    panelBgNoWallpaper: e5e5f1
     panelSeparator: d3d3de
     panelControlAccent: 6b78c4
-    panelControl: 4e5058
+    panelControl_v2: 4e5058
     panelControlDisabled: 805c5e66
     panelControlDestructive: f23f42
     inputBg: f2f2f8
     inputStroke: d3d3de
-    inputPlaceholder: 5c5e66
-    inputText: 313338
-    inputControl: 5c5e66
+    inputPlaceholder_v2: 5c5e66
+    inputText_v2: 313338
+    inputControl_v2: 5c5e66
     actionControlBg: 6b78c4
     actionControlFg: ffffff
     primaryText: 313338
@@ -461,6 +489,11 @@ contextMenu:
   primary: 313338
   secondary: 5c5e66
   destructive: f23f42
+  badgeFill: 6b78c4
+  badgeForeground: ffffff
+  badgeInactiveFill: a3a6b4
+  badgeInactiveForeground: ffffff
+  extractedTint: f2f2f8
 notification:
   bg: f2f2f8
   primaryText: 313338

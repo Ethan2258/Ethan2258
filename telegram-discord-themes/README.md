@@ -13,7 +13,7 @@ Install: send the file to Saved Messages, tap or click it, then apply.
 The same gradient can also be set on its own with these links:
 
 - Retro Raincloud: https://t.me/bg/acc8d8~c9c9e2~acc8d8~c9c9e2
-- Dusk: https://t.me/bg/373e4f~333646~271e28~2b2632
+- Dusk: https://t.me/bg/34405c~323953~2b2338~2d2a41
 
 Colours come from Discord's client CSS: gradient stops (`--bg-gradient-*`), gradient angle and stops
 (`--custom-theme-background`), overlay opacities (`--bg-overlay-opacity-*`) and text tokens. The

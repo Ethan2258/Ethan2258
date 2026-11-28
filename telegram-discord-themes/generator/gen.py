@@ -60,6 +60,7 @@ THEMES = {
         # accent = midpoint of the two gradient colours (#3a7ba1 / #7f7eb9)
         accent='#6b78c4', accent_dark='#5562ab', on_accent='#ffffff',
         title_color='#3d4785', saved_avatar=['#8b97dc', '#5d69b5'],
+        surfaces=dict(search='#dcdce9'),
         out_text2='#6f7596', out_accent='#4c58a0', bubble_in='#fbfbfe',
         service=(76, 88, 140, 0x73),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
@@ -76,17 +77,23 @@ THEMES = {
         op=dict(o1=0.85, o2=0.8, o3=0.7, o4=0.5, o5=0.4, chat=0.8, home=0.85, card=0.8),
         wall_op=0.8,      # bg-overlay-chat
         list_op=0.8,      # bg-overlay-2 / chat
-        text=dict(header='#f2f3f5', normal='#dbdee1', muted='#949ba4',
-                  interactive='#b5bac1', link='#b4bdf0', brand='#b4bdf0',
-                  online='#23a559', danger='#f23f42'),
+        text=dict(header='#f2f3f7', normal='#dcdde6', muted='#9a9cb0',
+                  interactive='#b9bbcc', link='#a8b4ff', brand='#b4bdf0',
+                  online='#3dbf74', danger='#f2555a'),
+        # surfaces: dusk purple-navy instead of neutral grey/black; search fields sit one step lighter
+        surfaces=dict(list='#1c1a26', raised='#282636', sunken='#15141d', step='#24222f',
+                      divider='#2e2c3d', bubble_in='#2a2838', bubble_in_sel='#353347',
+                      panel='#232130', menu='#282636', muted_badge='#4a4860',
+                      hover='#24222f', ripple='#2c2a3a', search='#2b2939'),
+        wall_top='#2b2338', wall_bottom='#34405c',
         tint_h=255, tint_s=0.14,
-        accent='#8a96dc', accent_dark='#7280c8', on_accent='#15141c',
+        accent='#8b97e0', accent_dark='#7482cc', on_accent='#14131c',
         title_color='#c3cbf5', saved_avatar=['#8a96dc', '#5f6bb5'],
-        out_text2='#a9aecc', out_accent='#c3cbf5', bubble_in=None,
-        service=(0, 0, 0, 0x66),
+        out_text2='#b3b7d6', out_accent='#c9d0ff', bubble_in=None,
+        service=(18, 16, 28, 0x99),
         # gradient colours at Discord's 0.6-0.7 black overlay
         wall_ff_op=0.62,
-        out_grad=['#3b3352', '#3a4766'],
+        out_grad=['#3d3560', '#354a72'],
     ),
 }
 BRAND = (0x58, 0x65, 0xf2)
@@ -190,7 +197,7 @@ def palette(spec):
         P['muted_badge'] = parse('#4e5058')[0]
         P['out_time'] = parse(spec['out_text2'])[0]
         P['active_row'] = mix(BLACK, parse(spec['accent'])[0], 0.35)
-        P['service'] = (0, 0, 0, 0x66)
+        P['service'] = spec['service']
     else:
         P['bubble_in'] = parse(spec['bubble_in'])[0]
         P['bubble_in_sel'] = surface(spec, o['o2'])
@@ -209,6 +216,9 @@ def palette(spec):
         P['service'] = spec['service']
     for k, v in T.items():
         P[k] = parse(v)[0]
+    for k, v in spec.get('surfaces', {}).items():
+        P[k] = parse(v)[0]
+    P.setdefault('search', P['sunken'])
     return P
 
 
@@ -230,6 +240,8 @@ def recolor(rgb, spec, key=''):
         ns = spec['tint_s'] if (dark or l > 0.8) else 0.05
         if dark and l > 0.85:
             ns = 0.05
+        if dark and l < 0.09 and any(t in key for t in ('ackground', 'Bg', 'actionBar', 'divider', 'Panel', 'Search')):
+            nl = 0.09
         if not dark and l > 0.97 and ('ackground' in key or key.endswith('Bg')):
             nl = 0.965
     else:
@@ -392,7 +404,8 @@ def android_overrides(spec, P):
         'dialogLineProgress': BRAND, 'dialogTextHint': T['muted'],
         'dialogInputField': P['divider'], 'dialogInputFieldActivated': BRAND,
         'dialogFloatingButton': BRAND, 'dialogFloatingIcon': WHITE,
-        'dialogSearchBackground': P['sunken'], 'dialogSearchText': T['normal'],
+        'dialogSearchBackground': P['search'], 'dialogSearchText': T['normal'],
+        'chat_emojiSearchBackground': P['search'], 'groupcreate_cursor': BRAND,
         'dialogSearchHint': T['muted'], 'dialogSearchIcon': T['muted'],
         'dialogScrollGlow': P['list'], 'dialogTopBackground': BRAND,
         'key_graySectionText' if False else 'graySectionText': T['muted'], 'graySection': P['sunken'],
@@ -562,6 +575,7 @@ def tdesk_overrides(spec, P):
         'msgInReplyBarColor': BRAND, 'msgOutReplyBarColor': BRAND if not d else T['brand'],
         'msgInServiceFg': T['brand'], 'msgOutServiceFg': parse(spec['out_accent'])[0],
         'msgServiceBg': P['service'], 'msgServiceFg': WHITE,
+        'msgServiceBgSelected': (*BRAND_DARK, 0xb3), 'msgServiceFgSelected': WHITE,
         'msgInShadow': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x33),
         'msgOutShadow': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x33),
         'historyUnreadBarBg': P['panel'], 'historyUnreadBarFg': T['danger'],
@@ -648,7 +662,7 @@ def ios_hex(v, a=None):
 
 def build_ios(spec, P):
     d = spec['dark']; A = parse(spec['accent'])[0]; base = P['list']
-    step = mix(BLACK if not d else WHITE, base, 0.035)
+    step = mix(BLACK if not d else WHITE, base, 0.035) if not d else P['step']
     V = dict(
         name=f'Discord {spec["title"]}', basedOn='night' if d else 'day', dark='true' if d else 'false',
         statusBar='white' if d else 'black', keyboard='dark' if d else 'light', bgType='dark' if d else 'light',
@@ -658,7 +672,8 @@ def build_ios(spec, P):
         accentSoft=ios_hex(mix(A, base, 0.4)), accentFaint=ios_hex(A, 0x2e),
         online=ios_hex(P['online']), danger=ios_hex(P['danger']), muted_badge=ios_hex(P['muted_badge']),
         list=ios_hex(base), list_a=ios_hex(base, 0xeb), raised=ios_hex(P['raised']), raised_a=ios_hex(P['raised'], 0xeb),
-        sunken=ios_hex(step if not d else P['sunken']), step=ios_hex(step), pinned=ios_hex(mix(BLACK if not d else WHITE, base, 0.02)),
+        sunken=ios_hex(step if not d else P['sunken']), step=ios_hex(step if not d else P['step']),
+        search=ios_hex(P['search']), pinned=ios_hex(mix(BLACK if not d else WHITE, base, 0.02)),
         selected=ios_hex(mix(A, base, 0.2)), divider=ios_hex(P['divider']), sectionSep=ios_hex(P['divider']),
         switchFrame=ios_hex(mix(P['muted'], base, 0.35)), scroll=ios_hex(P['muted'], 0x66),
         sv0=ios_hex(spec['saved_avatar'][0]), sv1=ios_hex(spec['saved_avatar'][1]),
@@ -685,6 +700,7 @@ for name, spec in THEMES.items():
     g = [mix(spec['overlay'], c, spec['wall_ff_op']) for c, _ in spec['stops']]
     c_a, c_b = g[0], g[1] if len(g) == 2 else g[1]
     if spec['dark']:
+        c_a, c_b = parse(spec['wall_top'])[0], parse(spec['wall_bottom'])[0]
         spec['wall4'] = [hexc(c_b), hexc(mix(c_b, c_a, 0.75)), hexc(c_a), hexc(mix(c_b, c_a, 0.25))]
     else:
         spec['wall4'] = [hexc(c_a), hexc(c_b), hexc(c_a), hexc(c_b)]
