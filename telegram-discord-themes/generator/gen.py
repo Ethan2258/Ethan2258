@@ -63,7 +63,7 @@ THEMES = {
         out_text2='#6f7596', out_accent='#4c58a0', bubble_in='#fbfbfe',
         service=(76, 88, 140, 0x73),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
-        wall4=['#ccccE3', '#9cbdd0', '#d9d8ea', '#bad1de'],
+        wall_ff_op=0.58,
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
         out_grad=['#d9e4f2', '#e3def4'],
     ),
@@ -85,7 +85,7 @@ THEMES = {
         out_text2='#a9aecc', out_accent='#c3cbf5', bubble_in=None,
         service=(0, 0, 0, 0x66),
         # gradient colours at Discord's 0.6-0.7 black overlay
-        wall4=['#29202a', '#3a4154', '#1f1820', '#2c313f'],
+        wall_ff_op=0.62,
         out_grad=['#3b3352', '#3a4766'],
     ),
 }
@@ -123,6 +123,40 @@ def render(spec, w, h, op):
     rng = np.random.default_rng(1)
     img += rng.random(img.shape) - rng.random(img.shape)
     return Image.fromarray(np.clip(np.round(img), 0, 255).astype(np.uint8), 'RGB')
+
+
+# Telegram's animated-wallpaper point positions for phase 0 (y already flipped as in image.cpp)
+TG_POINTS = [(0.80, 0.90), (0.35, 0.75), (0.20, 0.10), (0.65, 0.25)]
+
+
+def tg_freeform(cols, w, h):
+    """Render Telegram's 4-colour free-form gradient exactly like image.cpp generateGradient."""
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float64)
+    cx = xs / w - 0.5; cy = ys / h - 0.5
+    dist = np.sqrt(cx * cx + cy * cy)
+    theta = (0.35 * dist) ** 2 * 0.8 * 8.0
+    px = np.clip(0.5 + cx * np.cos(theta) - cy * np.sin(theta), 0, 1)
+    py = np.clip(0.5 + cx * np.sin(theta) + cy * np.cos(theta), 0, 1)
+    acc = np.zeros((h, w, 3)); wsum = np.zeros((h, w))
+    for (qx, qy), col in zip(TG_POINTS, cols):
+        d = np.maximum(0.0, 0.9 - np.sqrt((px - qx) ** 2 + (py - qy) ** 2)) ** 4
+        acc += d[..., None] * np.array(parse(col)[0], dtype=np.float64); wsum += d
+    img = acc / wsum[..., None]
+    rng = np.random.default_rng(2)
+    img += rng.random(img.shape) - rng.random(img.shape)
+    return Image.fromarray(np.clip(np.round(img), 0, 255).astype(np.uint8), 'RGB')
+
+
+def wall_colors(spec, w=1080, h=2400):
+    """Pick the 4 animated-wallpaper colours by sampling Discord's CSS gradient at Telegram's points."""
+    th = math.radians(spec['angle'])
+    dx, dy = math.sin(th), -math.cos(th)
+    L = abs(w * dx) + abs(h * dy)
+    out = []
+    for qx, qy in TG_POINTS:
+        t = (((qx - 0.5) * w) * dx + ((qy - 0.5) * h) * dy) / L * 100 + 50
+        out.append(hexc(mix(spec['overlay'], grad_at(spec['stops'], t), spec['wall_ff_op'])))
+    return out
 
 
 def surface(spec, op, t=None):
@@ -542,6 +576,28 @@ def tdesk_overrides(spec, P):
         'notificationBg': P['menu'],
         'introTitleFg': T['header'], 'introDescriptionFg': T['muted'],
     }
+    base = P['list']
+    step = mix(BLACK if not d else WHITE, base, 0.035)
+    sel = mix(BRAND, base, 0.2 if not d else 0.28)
+    ov.update({
+        # everything sits on the same surface; only hairlines and a faint step separate sections
+        'boxBg': base, 'menuBg': base, 'boxSearchBg': base, 'contactsBg': base, 'introBg': base,
+        'lightButtonBg': base, 'filterInputActiveBg': base, 'emojiPanBg': base, 'notificationBg': base,
+        'windowShadowFgFallback': base, 'titleBg': base, 'titleBgActive': base, 'topBarBg': base,
+        'historyComposeAreaBg': base, 'historyComposeButtonBg': base, 'historyPinnedBg': base,
+        'historyReplyBg': base, 'sideBarBg': step, 'sideBarBgActive': base,
+        'boxDividerBg': step, 'boxDividerFg': (0, 0, 0, 0x0a) if not d else (0, 0, 0, 0x33),
+        'windowBgOver': step, 'dialogsBgOver': step, 'menuBgOver': step, 'contactsBgOver': step,
+        'filterInputInactiveBg': step, 'sliderBgInactive': mix(BLACK if not d else WHITE, base, 0.1),
+        'dialogsBgActive': sel, 'dialogsNameFgActive': T['header'], 'dialogsTextFgActive': T['muted'],
+        'dialogsTextFgServiceActive': T['brand'], 'dialogsDateFgActive': T['muted'],
+        'dialogsUnreadBgActive': BRAND, 'dialogsUnreadFgActive': parse(spec['on_accent'])[0],
+        'dialogsSentIconFgActive': T['brand'], 'dialogsUnreadBgMutedActive': P['muted_badge'],
+        'dialogsDraftFgActive': T['danger'], 'dialogsVerifiedIconBgActive': BRAND,
+        'activeButtonFg': parse(spec['on_accent'])[0], 'activeButtonFgOver': parse(spec['on_accent'])[0],
+        'dialogsUnreadFg': parse(spec['on_accent'])[0], 'sideBarBadgeFg': parse(spec['on_accent'])[0],
+        'historyToDownBg': P['raised'], 'shadowFg': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x40),
+    })
     return ov
 
 
@@ -567,23 +623,77 @@ def build_desktop(name, spec, P, wall):
         else:
             val = v  # reference to another key: keep
         lines.append(f'{k}: {val};')
+    light_keys = {k for k, _ in tdesk_base(False)}
     for k, v in ov.items():
-        if k not in keys:
-            pass  # unknown to this palette version; skip
+        if k not in keys and k in light_keys:
+            lines.append(f'{k}: {tdesk_hex(v)};')   # keys the base theme lacks would otherwise fall back to light defaults
+    buf = io.BytesIO()
+    tg_freeform(spec['wall4'], 2560, 1600).save(buf, 'JPEG', quality=94, subsampling=0, optimize=True)
     path = os.path.join(OUT, f'Discord {spec["title"]}.tdesktop-theme')
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('colors.tdesktop-theme', '\n'.join(lines) + '\n')
+        z.writestr('background.jpg', buf.getvalue())
     return path, len(base)
+
+
+# ---------------------------------------------------------------- iOS
+def ios_hex(v, a=None):
+    if isinstance(v, str):
+        v = parse(v)[0]
+    if len(v) == 4:
+        v, a = v[:3], v[3]
+    rgb = '%02x%02x%02x' % tuple(int(round(x)) for x in v[:3])
+    return rgb if a is None or a == 255 else '%02x' % a + rgb
+
+
+def build_ios(spec, P):
+    d = spec['dark']; A = parse(spec['accent'])[0]; base = P['list']
+    step = mix(BLACK if not d else WHITE, base, 0.035)
+    V = dict(
+        name=f'Discord {spec["title"]}', basedOn='night' if d else 'day', dark='true' if d else 'false',
+        statusBar='white' if d else 'black', keyboard='dark' if d else 'light', bgType='dark' if d else 'light',
+        header=ios_hex(P['header']), normal=ios_hex(P['normal']), muted=ios_hex(P['muted']),
+        muted_a=ios_hex(P['muted'], 0x80), interactive=ios_hex(P['interactive']), brand=ios_hex(P['brand']),
+        link=ios_hex(P['link']), accent=ios_hex(A), onAccent=ios_hex(spec['on_accent']),
+        accentSoft=ios_hex(mix(A, base, 0.4)), accentFaint=ios_hex(A, 0x2e),
+        online=ios_hex(P['online']), danger=ios_hex(P['danger']), muted_badge=ios_hex(P['muted_badge']),
+        list=ios_hex(base), list_a=ios_hex(base, 0xeb), raised=ios_hex(P['raised']), raised_a=ios_hex(P['raised'], 0xeb),
+        sunken=ios_hex(step if not d else P['sunken']), step=ios_hex(step), pinned=ios_hex(mix(BLACK if not d else WHITE, base, 0.02)),
+        selected=ios_hex(mix(A, base, 0.2)), divider=ios_hex(P['divider']), sectionSep=ios_hex(P['divider']),
+        switchFrame=ios_hex(mix(P['muted'], base, 0.35)), scroll=ios_hex(P['muted'], 0x66),
+        sv0=ios_hex(spec['saved_avatar'][0]), sv1=ios_hex(spec['saved_avatar'][1]),
+        inBubble=ios_hex(P['bubble_in']), inBubbleSel=ios_hex(P['bubble_in_sel']),
+        out0=ios_hex(spec['out_grad'][0]), out1=ios_hex(spec['out_grad'][1]), outSel=ios_hex(P['bubble_out_sel']),
+        outText=ios_hex(P['normal'] if not d else P['header']), outText2=ios_hex(spec['out_text2']),
+        outAccent=ios_hex(spec['out_accent']),
+        service=ios_hex(P['service']) if len(P['service']) == 4 else ios_hex(P['service'], 0x99),
+        wallpaper=' '.join(c.lstrip('#').lower() for c in spec['wall4']) + ' motion',
+        w0=ios_hex(spec['wall4'][0]), w3=ios_hex(spec['wall4'][2]),
+    )
+    tpl = open(os.path.join(HERE, 'ios_template.tgios-theme'), encoding='utf-8').read()
+    path = os.path.join(OUT, f'Discord {spec["title"]}.tgios-theme')
+    open(path, 'w', encoding='utf-8').write(tpl.format(**V))
+    return path
 
 
 # ---------------------------------------------------------------- main
 summary = {}
 for name, spec in THEMES.items():
+    # Telegram points: c1 bottom-right, c2 lower-left, c3 top-left, c4 upper-right.
+    # Raincloud (148.71deg): blue corners top-left/bottom-right, lavender band across the middle.
+    # Dusk (180deg): purple at the top, periwinkle at the bottom.
+    g = [mix(spec['overlay'], c, spec['wall_ff_op']) for c, _ in spec['stops']]
+    c_a, c_b = g[0], g[1] if len(g) == 2 else g[1]
+    if spec['dark']:
+        spec['wall4'] = [hexc(c_b), hexc(mix(c_b, c_a, 0.75)), hexc(c_a), hexc(mix(c_b, c_a, 0.25))]
+    else:
+        spec['wall4'] = [hexc(c_a), hexc(c_b), hexc(c_a), hexc(c_b)]
     BRAND = parse(spec['accent'])[0]
     BRAND_DARK = parse(spec['accent_dark'])[0]
     P = palette(spec)
     a = build_android(name, spec, P, None)
     d = build_desktop(name, spec, P, None)
+    build_ios(spec, P)
     P['wall4'] = spec['wall4']; P['out_grad'] = spec['out_grad']; P['accent'] = spec['accent']
     for k in ('title_color', 'on_accent', 'out_accent', 'out_text2', 'saved_avatar', 'accent_dark'): P[k] = spec[k]
     P['bg_link'] = 'https://t.me/bg/' + '~'.join(c.lstrip('#').lower() for c in spec['wall4'])

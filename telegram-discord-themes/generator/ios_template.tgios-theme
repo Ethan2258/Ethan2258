@@ -1,0 +1,483 @@
+name: {name}
+basedOn: {basedOn}
+dark: {dark}
+intro:
+  statusBar: {statusBar}
+  primaryText: {header}
+  accentText: {brand}
+  disabledText: {muted}
+  startButton: {accent}
+  dot: {muted}
+passcode:
+  bg:
+    top: {w0}
+    bottom: {w3}
+  button: {raised}
+root:
+  statusBar: {statusBar}
+  tabBar:
+    background: {raised_a}
+    separator: {divider}
+    icon: {interactive}
+    selectedIcon: {accent}
+    text: {interactive}
+    selectedText: {brand}
+    badgeBackground: {accent}
+    badgeStroke: {accent}
+    badgeText: {onAccent}
+  navBar:
+    button: {brand}
+    disabledButton: {muted_a}
+    primaryText: {header}
+    secondaryText: {muted}
+    control: {interactive}
+    accentText: {brand}
+    background: {list_a}
+    opaqueBackground: {list}
+    separator: {divider}
+    badgeFill: {accent}
+    badgeStroke: {accent}
+    badgeText: {onAccent}
+    segmentedBg: {sunken}
+    segmentedFg: {raised}
+    segmentedText: {header}
+    segmentedDivider: {divider}
+  searchBar:
+    background: {list}
+    accent: {brand}
+    inputFill: {sunken}
+    inputText: {normal}
+    inputPlaceholderText: {muted}
+    inputIcon: {muted}
+    inputClearButton: {muted}
+    separator: {divider}
+  keyboard: {keyboard}
+list:
+  blocksBg: {sunken}
+  plainBg: {list}
+  primaryText: {normal}
+  secondaryText: {muted}
+  disabledText: {muted_a}
+  accent: {brand}
+  highlighted: {accent}
+  destructive: {danger}
+  placeholderText: {muted}
+  itemBlocksBg: {list}
+  itemHighlightedBg: {step}
+  blocksSeparator: {divider}
+  plainSeparator: {divider}
+  disclosureArrow: {muted_a}
+  sectionHeaderText: {muted}
+  freeText: {muted}
+  freeTextError: {danger}
+  freeTextSuccess: {online}
+  freeMonoIcon: {muted}
+  switch:
+    frame: {switchFrame}
+    handle: ffffff
+    content: {accent}
+    positive: {online}
+    negative: {danger}
+  disclosureActions:
+    neutral1:
+      bg: {accent}
+      fg: {onAccent}
+    neutral2:
+      bg: f0a03c
+      fg: ffffff
+    destructive:
+      bg: {danger}
+      fg: ffffff
+    constructive:
+      bg: {online}
+      fg: ffffff
+    accent:
+      bg: {accent}
+      fg: {onAccent}
+    warning:
+      bg: f0a03c
+      fg: ffffff
+    inactive:
+      bg: {muted_badge}
+      fg: ffffff
+  check:
+    bg: {accent}
+    stroke: {muted_a}
+    fg: {onAccent}
+  controlSecondary: {muted_a}
+  freeInputField:
+    bg: {sunken}
+    stroke: {divider}
+    placeholder: {muted}
+    primary: {normal}
+    control: {muted}
+  mediaPlaceholder: {sunken}
+  scrollIndicator: {scroll}
+  pageIndicatorInactive: {muted_a}
+  inputClearButton: {muted}
+  itemBarChart:
+    color1: {accent}
+    color2: {accentSoft}
+    color3: {sunken}
+  itemInputField:
+    bg: {sunken}
+    stroke: {sunken}
+    placeholder: {muted}
+    primary: {normal}
+    control: {muted}
+chatList:
+  bg: {list}
+  itemSeparator: {divider}
+  itemBg: {list}
+  pinnedItemBg: {pinned}
+  itemHighlightedBg: {step}
+  pinnedItemHighlightedBg: {step}
+  itemSelectedBg: {selected}
+  title: {header}
+  secretTitle: {online}
+  dateText: {muted}
+  authorName: {normal}
+  messageText: {muted}
+  messageHighlightedText: {normal}
+  messageDraftText: {danger}
+  checkmark: {brand}
+  pendingIndicator: {muted}
+  failedFill: {danger}
+  failedFg: ffffff
+  muteIcon: {muted_a}
+  unreadBadgeActiveBg: {accent}
+  unreadBadgeActiveText: {onAccent}
+  unreadBadgeInactiveBg: {muted_badge}
+  unreadBadgeInactiveText: ffffff
+  reactionBadgeActiveBg: {danger}
+  pinnedBadge: {muted_a}
+  pinnedSearchBar: {sunken}
+  regularSearchBar: {sunken}
+  sectionHeaderBg: {sunken}
+  sectionHeaderText: {muted}
+  verifiedIconBg: {accent}
+  verifiedIconFg: {onAccent}
+  secretIcon: {online}
+  pinnedArchiveAvatar:
+    background:
+      top: {sv0}
+      bottom: {sv1}
+    foreground: ffffff
+  unpinnedArchiveAvatar:
+    background:
+      top: {muted_badge}
+      bottom: {muted}
+    foreground: ffffff
+  onlineDot: {online}
+chat:
+  defaultWallpaper: {wallpaper}
+  animateMessageColors: false
+  message:
+    incoming:
+      bubble:
+        withWp:
+          bg: {inBubble}
+          gradientBg: {inBubble}
+          highlightedBg: {inBubbleSel}
+          stroke: {inBubble}
+          reactionInactiveBg: {accentFaint}
+          reactionInactiveFg: {brand}
+          reactionActiveBg: {accent}
+          reactionActiveFg: {onAccent}
+          reactionInactiveMediaPlaceholder: 19000000
+          reactionActiveMediaPlaceholder: 19000000
+        withoutWp:
+          bg: {inBubble}
+          gradientBg: {inBubble}
+          highlightedBg: {inBubbleSel}
+          stroke: {inBubble}
+          reactionInactiveBg: {accentFaint}
+          reactionInactiveFg: {brand}
+          reactionActiveBg: {accent}
+          reactionActiveFg: {onAccent}
+          reactionInactiveMediaPlaceholder: 19000000
+          reactionActiveMediaPlaceholder: 19000000
+      primaryText: {normal}
+      secondaryText: {muted}
+      linkText: {link}
+      linkHighlight: {accentFaint}
+      scam: {danger}
+      textHighlight: ffe438
+      accentText: {brand}
+      accentControl: {brand}
+      mediaActiveControl: {accent}
+      mediaInactiveControl: {accentSoft}
+      mediaControlInnerBg: {inBubble}
+      pendingActivity: {muted}
+      fileTitle: {brand}
+      fileDescription: {muted}
+      fileDuration: {muted}
+      mediaPlaceholder: {sunken}
+      polls:
+        radioButton: {muted_a}
+        radioProgress: {accent}
+        highlight: {accentFaint}
+        separator: {divider}
+        bar: {accent}
+        barIconForeground: {onAccent}
+        barPositive: {online}
+        barNegative: {danger}
+      actionButtonsBg:
+        withWp: {service}
+        withoutWp: {service}
+      actionButtonsStroke:
+        withWp: 00000000
+        withoutWp: 00000000
+      actionButtonsText:
+        withWp: ffffff
+        withoutWp: ffffff
+      textSelection: {accentFaint}
+      textSelectionKnob: {accent}
+    outgoing:
+      bubble:
+        withWp:
+          bg: {out0}
+          gradientBg: {out1}
+          highlightedBg: {outSel}
+          stroke: {out0}
+          reactionInactiveBg: {accentFaint}
+          reactionInactiveFg: {outAccent}
+          reactionActiveBg: {accent}
+          reactionActiveFg: {onAccent}
+          reactionInactiveMediaPlaceholder: 19000000
+          reactionActiveMediaPlaceholder: 19000000
+        withoutWp:
+          bg: {out0}
+          gradientBg: {out1}
+          highlightedBg: {outSel}
+          stroke: {out0}
+          reactionInactiveBg: {accentFaint}
+          reactionInactiveFg: {outAccent}
+          reactionActiveBg: {accent}
+          reactionActiveFg: {onAccent}
+          reactionInactiveMediaPlaceholder: 19000000
+          reactionActiveMediaPlaceholder: 19000000
+      primaryText: {outText}
+      secondaryText: {outText2}
+      linkText: {outAccent}
+      linkHighlight: {accentFaint}
+      scam: {danger}
+      textHighlight: ffe438
+      accentText: {outAccent}
+      accentControl: {outAccent}
+      mediaActiveControl: {accent}
+      mediaInactiveControl: {accentSoft}
+      mediaControlInnerBg: {out0}
+      pendingActivity: {outText2}
+      fileTitle: {outAccent}
+      fileDescription: {outText2}
+      fileDuration: {outText2}
+      mediaPlaceholder: {sunken}
+      polls:
+        radioButton: {outText2}
+        radioProgress: {accent}
+        highlight: {accentFaint}
+        separator: {divider}
+        bar: {accent}
+        barIconForeground: {onAccent}
+        barPositive: {online}
+        barNegative: {danger}
+      actionButtonsBg:
+        withWp: {service}
+        withoutWp: {service}
+      actionButtonsStroke:
+        withWp: 00000000
+        withoutWp: 00000000
+      actionButtonsText:
+        withWp: ffffff
+        withoutWp: ffffff
+      textSelection: {accentFaint}
+      textSelectionKnob: {accent}
+    freeform:
+      withWp:
+        bg: {inBubble}
+        gradientBg: {inBubble}
+        highlightedBg: {inBubbleSel}
+        stroke: {inBubble}
+        reactionInactiveBg: {accentFaint}
+        reactionInactiveFg: {brand}
+        reactionActiveBg: {accent}
+        reactionActiveFg: {onAccent}
+        reactionInactiveMediaPlaceholder: 19000000
+        reactionActiveMediaPlaceholder: 19000000
+      withoutWp:
+        bg: {inBubble}
+        gradientBg: {inBubble}
+        highlightedBg: {inBubbleSel}
+        stroke: {inBubble}
+        reactionInactiveBg: {accentFaint}
+        reactionInactiveFg: {brand}
+        reactionActiveBg: {accent}
+        reactionActiveFg: {onAccent}
+        reactionInactiveMediaPlaceholder: 19000000
+        reactionActiveMediaPlaceholder: 19000000
+    infoPrimaryText: {normal}
+    infoLinkText: {link}
+    outgoingCheck: {outAccent}
+    mediaDateAndStatusBg: 7f000000
+    mediaDateAndStatusText: ffffff
+    shareButtonBg:
+      withWp: {service}
+      withoutWp: {service}
+    shareButtonStroke:
+      withWp: 00000000
+      withoutWp: 00000000
+    shareButtonFg:
+      withWp: ffffff
+      withoutWp: ffffff
+    mediaOverlayControl:
+      bg: 99000000
+      fg: ffffff
+    selectionControl:
+      bg: {accent}
+      stroke: ffffff
+      fg: {onAccent}
+    deliveryFailed:
+      bg: {danger}
+      fg: ffffff
+    mediaHighlightOverlay: 99ffffff
+    stickerPlaceholder:
+      withWp: {service}
+      withoutWp: {service}
+    stickerPlaceholderShimmer:
+      withWp: 19ffffff
+      withoutWp: 19ffffff
+  serviceMessage:
+    components:
+      withDefaultWp:
+        bg: {service}
+        primaryText: ffffff
+        linkHighlight: 1effffff
+        scam: {danger}
+        dateFillStatic: {service}
+        dateFillFloat: {service}
+      withCustomWp:
+        bg: {service}
+        primaryText: ffffff
+        linkHighlight: 1effffff
+        scam: {danger}
+        dateFillStatic: {service}
+        dateFillFloat: {service}
+    unreadBarBg: {raised}
+    unreadBarStroke: {raised}
+    unreadBarText: {brand}
+    dateText:
+      withWp: ffffff
+      withoutWp: ffffff
+  inputPanel:
+    panelBg: {list_a}
+    panelSeparator: {divider}
+    panelControlAccent: {accent}
+    panelControl: {interactive}
+    panelControlDisabled: {muted_a}
+    panelControlDestructive: {danger}
+    inputBg: {raised}
+    inputStroke: {divider}
+    inputPlaceholder: {muted}
+    inputText: {normal}
+    inputControl: {muted}
+    actionControlBg: {accent}
+    actionControlFg: {onAccent}
+    primaryText: {normal}
+    secondaryText: {muted}
+    mediaRecordDot: {danger}
+    mediaRecordControl:
+      button: {accent}
+      micLevel: {accentFaint}
+      activeIcon: {onAccent}
+  inputMediaPanel:
+    panelSeparator: {divider}
+    panelIcon: {muted}
+    panelHighlightedIconBg: {accentFaint}
+    panelHighlightedIcon: {brand}
+    panelContentVibrantOverlay: {muted}
+    panelContentControlVibrantOverlay: {muted_a}
+    panelContentControlVibrantSelection: {accentFaint}
+    panelContentControlOpaqueOverlay: {muted_a}
+    panelContentControlOpaqueSelection: {accentFaint}
+    panelContentVibrantSearchOverlay: {muted}
+    panelContentVibrantSearchOverlaySelected: {normal}
+    panelContentVibrantSearchOverlayHighlight: {accentFaint}
+    panelContentOpaqueSearchOverlay: {muted}
+    panelContentOpaqueSearchOverlaySelected: {normal}
+    panelContentOpaqueSearchOverlayHighlight: {accentFaint}
+    stickersBg: {list}
+    stickersSectionText: {muted}
+    stickersSearchBg: {sunken}
+    stickersSearchPlaceholder: {muted}
+    stickersSearchPrimary: {normal}
+    stickersSearchControl: {muted}
+    gifsBg: {list}
+    bg: {list_a}
+  inputButtonPanel:
+    panelBg: {list}
+    panelSeparator: {divider}
+    buttonBg: {raised}
+    buttonHighlight: {accentFaint}
+    buttonStroke: {divider}
+    buttonHighlightedBg: {step}
+    buttonHighlightedStroke: {divider}
+    buttonText: {normal}
+  historyNav:
+    bg: {raised}
+    stroke: {divider}
+    fg: {interactive}
+    badgeBg: {accent}
+    badgeStroke: {accent}
+    badgeText: {onAccent}
+actionSheet:
+  dim: 66000000
+  bgType: {bgType}
+  opaqueItemBg: {raised}
+  itemBg: {raised_a}
+  opaqueItemHighlightedBg: {step}
+  itemHighlightedBg: {accentFaint}
+  opaqueItemSeparator: {divider}
+  standardActionText: {brand}
+  destructiveActionText: {danger}
+  disabledActionText: {muted_a}
+  primaryText: {normal}
+  secondaryText: {muted}
+  controlAccent: {accent}
+  inputBg: {sunken}
+  inputHollowBg: {raised}
+  inputBorder: {divider}
+  inputPlaceholder: {muted}
+  inputText: {normal}
+  inputClearButton: {muted}
+  checkContent: {onAccent}
+contextMenu:
+  dim: 66000000
+  background: {raised_a}
+  itemSeparator: {divider}
+  sectionSeparator: {sectionSep}
+  itemBg: 00000000
+  itemHighlightedBg: {accentFaint}
+  primary: {normal}
+  secondary: {muted}
+  destructive: {danger}
+notification:
+  bg: {raised}
+  primaryText: {normal}
+  expanded:
+    bgType: {bgType}
+    navBar:
+      background: {raised}
+      primaryText: {normal}
+      control: {brand}
+      separator: {divider}
+chart:
+  labels: {muted}
+  helperLines: {divider}
+  strongLines: {divider}
+  barStrongLines: {divider}
+  detailsText: {normal}
+  detailsArrow: {muted}
+  detailsView: {raised}
+  rangeViewFrame: {sunken}
+  rangeViewMarker: {accent}

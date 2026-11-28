@@ -42,13 +42,17 @@ def grad_fill(im, box, r, c0, c1, vertical=False):
 
 
 def freeform(cols, w, h):
-    pts = [(0.80, 0.10), (0.35, 0.25), (0.20, 0.90), (0.65, 0.75)]
-    ys, xs = np.mgrid[0:h, 0:w] / np.array([h, w]).reshape(2, 1, 1)
+    """Telegram's free-form gradient (port of image.cpp generateGradient, phase 0)."""
+    pts = [(0.80, 0.90), (0.35, 0.75), (0.20, 0.10), (0.65, 0.25)]
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float64)
+    cx = xs / w - 0.5; cy = ys / h - 0.5
+    th = (0.35 * np.sqrt(cx * cx + cy * cy)) ** 2 * 6.4
+    px = np.clip(0.5 + cx * np.cos(th) - cy * np.sin(th), 0, 1)
+    py = np.clip(0.5 + cx * np.sin(th) + cy * np.cos(th), 0, 1)
     acc = np.zeros((h, w, 3)); wsum = np.zeros((h, w))
-    for (px, py), col in zip(pts, cols):
-        d2 = (xs - px) ** 2 + ((ys - py) * h / w * 0.6) ** 2
-        wgt = 1 / (d2 + 0.02) ** 2
-        acc += wgt[..., None] * np.array(c(col)[:3]); wsum += wgt
+    for (qx, qy), col in zip(pts, cols):
+        d = np.maximum(0, 0.9 - np.sqrt((px - qx) ** 2 + (py - qy) ** 2)) ** 4
+        acc += d[..., None] * np.array(c(col)[:3]); wsum += d
     return Image.fromarray((acc / wsum[..., None]).astype('uint8'), 'RGB')
 
 
@@ -203,6 +207,80 @@ def chat(P):
     return im
 
 
+def desktop(P, title):
+    import zipfile, io
+    DW, DH = 1280, 760
+    z = zipfile.ZipFile(os.path.join(OUT, f'Discord {title}.tdesktop-theme'))
+    cols = dict(l.split(': ', 1) for l in z.read('colors.tdesktop-theme').decode().splitlines() if ': ' in l and not l.startswith('//'))
+    def k(name):
+        v = cols[name].rstrip(';')
+        while not v.startswith('#'):
+            v = cols[v].rstrip(';')
+        return c(v[:7])
+    im = Image.new('RGB', (DW, DH), k('windowBg'))
+    bg = Image.open(io.BytesIO(z.read('background.jpg'))).convert('RGB').resize((DW - 420, DH - 60))
+    im.paste(bg, (420, 60))
+    d = ImageDraw.Draw(im, 'RGBA')
+    d.rectangle((0, 0, 72, DH), fill=k('sideBarBg'))
+    for i, lab in enumerate(['全部', '常用', '拼车']):
+        y = 20 + i * 76
+        if i == 0: d.rectangle((0, y - 6, 72, y + 64), fill=k('sideBarBgActive'))
+        i_chat(d, 36, y + 18, k('sideBarIconFgActive') if i == 0 else k('sideBarIconFg'))
+        d.text((36 - d.textlength(lab, font=f(14)) / 2, y + 38), lab, fill=k('sideBarTextFgActive') if i == 0 else k('sideBarTextFg'), font=f(14))
+    d.rounded_rectangle((86, 14, 406, 48), 17, fill=k('filterInputInactiveBg'))
+    d.text((112, 20), '搜索', fill=k('windowSubTextFg'), font=f(18))
+    names = [('Setupの闲聊聚落', 'YangTao: /bin 44173781', 18, False), ('我的收藏', 'Discord Retro Raincloud.attheme', 0, True),
+             ('SIMHub官方交流群', '纸船: 因为小白易上手', 12, False), ('Nelly', '享受您的西班牙之旅！', 2, False), ('Project X', '贴图', 1, False)]
+    av = ['#f7a8c8', None, '#4f7cff', '#f47b67', '#8a6a4a']
+    for i, (n, m, u, act) in enumerate(names):
+        y = 62 + i * 72
+        if act: d.rectangle((72, y, 420, y + 72), fill=k('dialogsBgActive'))
+        if av[i]: d.ellipse((86, y + 10, 138, y + 62), fill=c(av[i]))
+        else:
+            d.ellipse((86, y + 10, 138, y + 62), fill=c(P['saved_avatar'][1])); i_bookmark(d, 112, y + 36, (255, 255, 255))
+        d.text((152, y + 12), n, fill=k('dialogsNameFgActive') if act else k('dialogsNameFg'), font=f(19))
+        d.text((152, y + 40), m, fill=k('dialogsTextFgActive') if act else k('dialogsTextFg'), font=f(16))
+        if u:
+            s_ = str(u); tw = d.textlength(s_, font=f(15))
+            d.rounded_rectangle((404 - tw - 18, y + 40, 404, y + 64), 12, fill=k('dialogsUnreadBgMuted') if i != 3 else k('dialogsUnreadBg'))
+            d.text((404 - tw - 9, y + 43), s_, fill=k('dialogsUnreadFg'), font=f(15))
+    d.line((420, 0, 420, DH), fill=k('shadowFg')[:3] + (40,), width=1)
+    d.rectangle((420, 0, DW, 60), fill=k('topBarBg'))
+    d.text((440, 10), '我的收藏', fill=k('dialogsNameFg'), font=f(20)); d.text((440, 36), '3 个文件', fill=k('windowSubTextFg'), font=f(14))
+    y = 380
+    for name, size in (('Dusk.attheme', '62.0 KB'), ('Retro-Raincloud.attheme', '273.8 KB'), ('Discord Retro Raincloud.attheme', '28.0 KB')):
+        box = (DW - 420, y, DW - 24, y + 64)
+        d.rounded_rectangle(box, 14, fill=k('msgOutBg'))
+        d.ellipse((box[0] + 10, y + 8, box[0] + 58, y + 56), fill=c(P['accent']))
+        i_down(d, box[0] + 34, y + 32, c(P['on_accent']))
+        d.text((box[0] + 70, y + 10), name, fill=c(P['out_accent']), font=f(17))
+        d.text((box[0] + 70, y + 36), size, fill=k('msgOutDateFg'), font=f(14))
+        y += 74
+    d.rounded_rectangle((440, y + 6, 780, y + 56), 14, fill=k('msgInBg'))
+    d.text((458, y + 18), '收到啦，晚点试试', fill=k('historyTextInFg'), font=f(17))
+    d.rectangle((420, DH - 56, DW, DH), fill=k('historyComposeAreaBg'))
+    d.text((450, DH - 40), '输入讯息…', fill=k('historyComposeAreaFgService'), font=f(18))
+    i_send(d, DW - 40, DH - 28, k('historySendIconFg'))
+    # settings box over everything, like the screenshot
+    sb = (60, 200, 470, 560)
+    d.rectangle((0, 0, DW, DH), fill=(0, 0, 0, 0x50))
+    d.rounded_rectangle(sb, 10, fill=k('boxBg'))
+    rows = [('语言', '简体中文'), None, ('默认界面缩放比例', ''), ('slider', ''), None, ('Telegram 高级版', ''), ('我的星星', '16.85')]
+    y = sb[1] + 10
+    for r in rows:
+        if r is None:
+            d.rectangle((sb[0], y, sb[2], y + 12), fill=k('boxDividerBg')); y += 12; continue
+        if r[0] == 'slider':
+            d.rounded_rectangle((sb[0] + 60, y + 20, sb[2] - 90, y + 24), 2, fill=k('sliderBgInactive'))
+            d.rounded_rectangle((sb[0] + 60, y + 20, sb[0] + 170, y + 24), 2, fill=k('sliderBgActive'))
+            d.ellipse((sb[0] + 162, y + 14, sb[0] + 178, y + 30), fill=k('sliderBgActive'))
+            d.text((sb[2] - 70, y + 12), '125%', fill=k('windowActiveTextFg'), font=f(16)); y += 46; continue
+        d.text((sb[0] + 60, y + 12), r[0], fill=k('windowBoldFg'), font=f(17))
+        if r[1]: d.text((sb[2] - 20 - d.textlength(r[1], font=f(16)), y + 13), r[1], fill=k('windowActiveTextFg'), font=f(16))
+        y += 46
+    return im
+
+
 for name, data in pal.items():
     P = data['P']
     title = 'Retro Raincloud' if name == 'retro_raincloud' else 'Dusk'
@@ -210,4 +288,5 @@ for name, data in pal.items():
     sheet = Image.new('RGB', (W * 2 + 60, H + 40), (128, 128, 128))
     sheet.paste(a, (20, 20)); sheet.paste(b, (W + 40, 20))
     sheet.save(os.path.join(OUT, f'preview {title}.png'))
+    desktop(P, title).save(os.path.join(OUT, f'preview {title} desktop.png'))
     print('ok', title)
