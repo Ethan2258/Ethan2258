@@ -1,0 +1,524 @@
+"""Generate Telegram themes (Android .attheme, Desktop .tdesktop-theme) that
+reproduce Discord's Retro Raincloud (light) and Dusk (dark) gradient themes.
+
+Sources of the Discord values:
+  - gradient stops: Discord client CSS vars (--bg-gradient-*-hsl), via docs.betterdiscord.app
+  - gradient angle/positions: --custom-theme-background, community copies of the client CSS
+  - overlay colour/opacity: --bg-overlay-* of .theme-dark/.theme-light.custom-theme-background
+  - text colours: Discord semantic tokens (text-normal, text-muted, header-primary ...)
+"""
+import colorsys, io, math, os, re, sys, zipfile
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(HERE, 'src')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out')
+os.makedirs(OUT, exist_ok=True)
+
+
+# ---------------------------------------------------------------- colour utils
+def hsl(h, s, l):
+    r, g, b = colorsys.hls_to_rgb(h / 360, l / 100, s / 100)
+    return tuple(round(x * 255) for x in (r, g, b))
+
+def hexc(rgb, a=255):
+    s = '#%02x%02x%02x' % tuple(int(round(v)) for v in rgb[:3])
+    return s if a == 255 else '#%02x' % a + s[1:]
+
+def parse(h):
+    h = h.lstrip('#')
+    if len(h) == 6:
+        return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)), 255
+    if len(h) == 8:  # tdesktop: RRGGBBAA
+        return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)), int(h[6:8], 16)
+    raise ValueError(h)
+
+def mix(top, bottom, a):
+    """`top` painted with opacity a over `bottom`."""
+    return tuple(t * a + b * (1 - a) for t, b in zip(top, bottom))
+
+WHITE, BLACK = (255, 255, 255), (0, 0, 0)
+
+
+# ---------------------------------------------------------------- theme specs
+THEMES = {
+    'retro_raincloud': dict(
+        title='Retro Raincloud', zh='复古雨云', dark=False,
+        stops=[(hsl(202, 47, 42.9), 5.64), (hsl(241, 29.6, 61), 26.38),
+               (hsl(241, 29.6, 61), 49.92), (hsl(202, 47, 42.9), 73.12)],
+        angle=148.71,
+        overlay=WHITE,
+        # Discord .theme-light.custom-theme-background
+        op=dict(o1=0.9, o2=0.8, o3=0.7, o4=0.6, o5=0.3, chat=0.9, home=0.7, card=0.9),
+        wall_op=0.7,      # bg-overlay-home (the big app background)
+        list_op=0.8,      # bg-overlay-2 (the card in the mobile screenshot)
+        text=dict(header='#060607', normal='#313338', muted='#5c5e66',
+                  interactive='#4e5058', link='#006ce7', brand='#5865f2',
+                  online='#24934f', danger='#f23f42'),
+        tint_h=240, tint_s=0.22,
+    ),
+    'dusk': dict(
+        title='Dusk', zh='黄昏', dark=True,
+        stops=[(hsl(293, 13.5, 36.3), 12.84), (hsl(223, 41, 69.4), 85.99)],
+        angle=180,
+        overlay=BLACK,
+        # Discord .theme-dark.custom-theme-background
+        op=dict(o1=0.85, o2=0.8, o3=0.7, o4=0.5, o5=0.4, chat=0.8, home=0.85, card=0.8),
+        wall_op=0.8,      # bg-overlay-chat
+        list_op=0.8,      # bg-overlay-2 / chat
+        text=dict(header='#f2f3f5', normal='#dbdee1', muted='#949ba4',
+                  interactive='#b5bac1', link='#00a8fc', brand='#949cf7',
+                  online='#23a559', danger='#f23f42'),
+        tint_h=255, tint_s=0.14,
+    ),
+}
+BRAND = (0x58, 0x65, 0xf2)
+BRAND_DARK = (0x47, 0x52, 0xc4)
+
+
+def grad_at(stops, t):
+    """Colour of the CSS gradient at position t (0..100)."""
+    if t <= stops[0][1]:
+        return stops[0][0]
+    for (c0, p0), (c1, p1) in zip(stops, stops[1:]):
+        if t <= p1:
+            f = 0 if p1 == p0 else (t - p0) / (p1 - p0)
+            return mix(c1, c0, f)
+    return stops[-1][0]
+
+
+def render(spec, w, h, op):
+    """Render CSS linear-gradient(angle, stops) for a w*h box with the Discord overlay."""
+    th = math.radians(spec['angle'])
+    dx, dy = math.sin(th), -math.cos(th)          # CSS: 0deg = to top, clockwise
+    L = abs(w * dx) + abs(h * dy)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float64)
+    proj = ((xs + 0.5 - w / 2) * dx + (ys + 0.5 - h / 2) * dy) / L + 0.5   # 0..1
+    t = proj * 100
+    pos = np.array([p for _, p in spec['stops']])
+    cols = np.array([c for c, _ in spec['stops']], dtype=np.float64)
+    img = np.empty((h, w, 3))
+    for ch in range(3):
+        img[..., ch] = np.interp(t, pos, cols[:, ch])
+    ov = np.array(spec['overlay'], dtype=np.float64)
+    img = img * (1 - op) + ov * op
+    # triangular dither to kill banding
+    rng = np.random.default_rng(1)
+    img += rng.random(img.shape) - rng.random(img.shape)
+    return Image.fromarray(np.clip(np.round(img), 0, 255).astype(np.uint8), 'RGB')
+
+
+def surface(spec, op, t=None):
+    """Solid colour of the gradient + overlay at position t (default: centre / dominant)."""
+    if t is None:
+        t = 38 if not spec['dark'] else 50
+    return mix(spec['overlay'], grad_at(spec['stops'], t), op)
+
+
+def palette(spec):
+    o = spec['op']; T = spec['text']; ov = spec['overlay']
+    P = {}
+    P['wall_mid'] = surface(spec, spec['wall_op'])
+    P['list'] = surface(spec, spec['list_op'])
+    P['raised'] = surface(spec, o['o1'])
+    P['sunken'] = surface(spec, o['o3'])
+    if spec['dark']:
+        P['sunken'] = surface(spec, o['home'])                 # darker gaps (0.85)
+        P['raised'] = surface(spec, o['o3'])                   # lighter panels (0.7)
+        P['bubble_in'] = surface(spec, 0.6)                    # lighter than wall
+        P['bubble_in_sel'] = surface(spec, o['o4'])
+        P['bubble_out'] = mix(BLACK, BRAND, 0.55)
+        P['bubble_out_sel'] = mix(BLACK, BRAND, 0.42)
+        P['hover'] = mix(WHITE, P['list'], 0.06)
+        P['ripple'] = mix(WHITE, P['list'], 0.10)
+        P['divider'] = mix(WHITE, P['list'], 0.08)
+        P['panel'] = surface(spec, o['o3'])
+        P['menu'] = surface(spec, o['o3'])
+        P['sel_overlay'] = (255, 255, 255, 0x14)
+        P['muted_badge'] = parse('#4e5058')[0]
+        P['out_time'] = mix(WHITE, P['bubble_out'], 0.55)
+        P['active_row'] = mix(BLACK, BRAND, 0.45)
+        P['service'] = (0, 0, 0, 0x66)
+    else:
+        P['bubble_in'] = mix(WHITE, grad_at(spec['stops'], 38), 0.94)
+        P['bubble_in_sel'] = surface(spec, o['o2'])
+        P['bubble_out'] = mix(WHITE, BRAND, 0.8)
+        P['bubble_out_sel'] = mix(WHITE, BRAND, 0.68)
+        P['hover'] = mix(BLACK, P['list'], 0.04)
+        P['ripple'] = mix(BLACK, P['list'], 0.08)
+        P['divider'] = mix(BLACK, P['list'], 0.08)
+        P['panel'] = surface(spec, o['o1'])
+        P['menu'] = surface(spec, o['o1'])
+        P['sel_overlay'] = (0, 0, 0, 0x10)
+        P['muted_badge'] = parse('#a3a6b4')[0]
+        P['out_time'] = mix(BRAND_DARK, P['bubble_out'], 0.75)
+        P['active_row'] = BRAND
+        P['service'] = (*mix(BLACK, grad_at(spec['stops'], 5), 0.25), 0x99)
+    for k, v in T.items():
+        P[k] = parse(v)[0]
+    return P
+
+
+# ---------------------------------------------------------------- generic recolouring
+def recolor(rgb, spec, key=''):
+    r, g, b = [x / 255 for x in rgb]
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    hd = h * 360
+    dark = spec['dark']
+    bluish = 185 <= hd <= 230
+    if bluish and s > 0.35 and (l > 0.28 or not dark):
+        # Telegram blue accent -> Discord blurple (hue 235)
+        nh, ns, nl = 235 / 360, min(1, s * 1.35), l
+    elif s < 0.14 or (dark and bluish and l <= 0.28) or (bluish and s <= 0.35):
+        # neutrals / blue-grey surfaces -> theme tint at same lightness
+        nh, nl = spec['tint_h'] / 360, l
+        ns = spec['tint_s'] if (dark or l > 0.8) else 0.05
+        if dark and l > 0.85:
+            ns = 0.05
+        if not dark and l > 0.97 and ('ackground' in key or key.endswith('Bg')):
+            nl = 0.965
+    else:
+        return rgb
+    r, g, b = colorsys.hls_to_rgb(nh, nl, ns)
+    return (round(r * 255), round(g * 255), round(b * 255))
+
+
+# ---------------------------------------------------------------- Android
+def android_base(dark):
+    tc = open(os.path.join(SRC, 'ThemeColors.java')).read()
+    names = dict(re.findall(r'colorKeysMap\.put\((key_\w+),\s*"(\w+)"\)', tc))
+    consts = {k: int(v, 16) for k, v in re.findall(r'(DEFAULT_\w+)\s*=\s*0x([0-9A-Fa-f]{8})', tc)}
+    base = {}
+    for key, val in re.findall(r'defaultColors\[(key_\w+)\]\s*=\s*([^;]+);', tc):
+        val = val.strip()
+        if val.lower().startswith('0x'):
+            v = int(val, 16)
+        elif val in consts:
+            v = consts[val]
+        else:
+            continue
+        if key in names:
+            base[names[key]] = v & 0xffffffff
+    if dark:
+        night = {}
+        for line in open(os.path.join(SRC, 'night.attheme')):
+            if '=' in line:
+                k, v = line.strip().split('=', 1)
+                try:
+                    night[k] = int(v) & 0xffffffff
+                except ValueError:
+                    pass
+        base = night  # Telegram's own Night theme: what Telegram itself ships for dark
+    return base
+
+
+def android_overrides(spec, P):
+    T = P
+    d = spec['dark']
+    ov = {
+        # window / lists
+        'windowBackgroundWhite': P['list'], 'windowBackgroundGray': P['sunken'],
+        'windowBackgroundGrayShadow': mix(BLACK, P['sunken'], 0.2),
+        'windowBackgroundWhiteBlackText': T['normal'], 'windowBackgroundWhiteHintText': T['muted'],
+        'windowBackgroundWhiteGrayText': T['muted'], 'windowBackgroundWhiteGrayText2': T['muted'],
+        'windowBackgroundWhiteGrayText3': T['muted'], 'windowBackgroundWhiteGrayText4': T['muted'],
+        'windowBackgroundWhiteGrayText5': T['muted'], 'windowBackgroundWhiteGrayText6': T['muted'],
+        'windowBackgroundWhiteGrayText7': T['muted'], 'windowBackgroundWhiteGrayText8': T['muted'],
+        'windowBackgroundWhiteGrayIcon': T['interactive'],
+        'windowBackgroundWhiteBlueText': BRAND, 'windowBackgroundWhiteBlueText2': BRAND,
+        'windowBackgroundWhiteBlueText3': BRAND, 'windowBackgroundWhiteBlueText4': BRAND,
+        'windowBackgroundWhiteBlueText5': BRAND, 'windowBackgroundWhiteBlueText6': BRAND,
+        'windowBackgroundWhiteBlueText7': BRAND, 'windowBackgroundWhiteBlueHeader': T['brand'],
+        'windowBackgroundWhiteBlueButton': BRAND, 'windowBackgroundWhiteBlueIcon': BRAND,
+        'windowBackgroundWhiteLinkText': T['link'], 'windowBackgroundWhiteValueText': T['brand'],
+        'windowBackgroundWhiteInputField': P['divider'], 'windowBackgroundWhiteInputFieldActivated': BRAND,
+        'windowBackgroundChecked': BRAND, 'windowBackgroundCheckText': WHITE,
+        'divider': P['divider'], 'listSelectorSDK21': P['sel_overlay'],
+        'switchTrack': mix(T['muted'], P['list'], 0.6), 'switchTrackChecked': BRAND,
+        'switchThumb': WHITE if not d else parse('#ffffff')[0], 'switchThumbChecked': WHITE,
+        'checkboxSquareBackground': BRAND, 'checkbox': BRAND, 'checkboxCheck': WHITE,
+        'radioBackgroundChecked': BRAND, 'featuredStickers_addButton': BRAND,
+        'featuredStickers_addButtonPressed': BRAND_DARK, 'featuredStickers_buttonText': WHITE,
+        # action bar
+        'actionBarDefault': P['list'], 'actionBarDefaultTitle': T['header'],
+        'actionBarDefaultIcon': T['interactive'], 'actionBarDefaultSubtitle': T['muted'],
+        'actionBarDefaultSelector': P['sel_overlay'], 'actionBarDefaultSearch': T['normal'],
+        'actionBarDefaultSearchPlaceholder': T['muted'], 'actionBarWhiteSelector': P['sel_overlay'],
+        'actionBarDefaultSubmenuBackground': P['menu'], 'actionBarDefaultSubmenuItem': T['normal'],
+        'actionBarDefaultSubmenuItemIcon': T['interactive'],
+        'actionBarActionModeDefault': P['list'], 'actionBarActionModeDefaultIcon': T['interactive'],
+        'actionBarActionModeDefaultTop': P['list'],
+        'actionBarTabActiveText': T['brand'], 'actionBarTabUnactiveText': T['muted'],
+        'actionBarTabLine': BRAND, 'actionBarTabSelector': P['sel_overlay'],
+        'avatar_backgroundActionBarBlue': P['list'], 'avatar_actionBarIconBlue': T['interactive'],
+        'avatar_actionBarSelectorBlue': P['sel_overlay'], 'avatar_subtitleInProfileBlue': T['muted'],
+        'profile_title': T['header'], 'profile_actionBackground': BRAND, 'profile_actionIcon': WHITE,
+        'profile_actionPressedBackground': BRAND_DARK, 'profile_status': T['online'],
+        # chat list
+        'chats_name': T['header'], 'chats_message': T['muted'], 'chats_message_threeLines': T['muted'],
+        'chats_nameMessage': T['normal'], 'chats_nameMessage_threeLines': T['normal'],
+        'chats_actionMessage': T['brand'], 'chats_attachMessage': T['brand'],
+        'chats_date': T['muted'], 'chats_draft': T['danger'],
+        'chats_unreadCounter': BRAND, 'chats_unreadCounterMuted': P['muted_badge'],
+        'chats_unreadCounterText': WHITE, 'chats_onlineCircle': T['online'],
+        'chats_sentCheck': T['brand'], 'chats_sentReadCheck': T['brand'], 'chats_sentClock': T['muted'],
+        'chats_muteIcon': T['muted'], 'chats_pinnedIcon': T['muted'],
+        'chats_pinnedOverlay': (0, 0, 0, 0x08) if not d else (255, 255, 255, 0x08),
+        'chats_tabletSelectedOverlay': P['sel_overlay'],
+        'chats_secretName': T['online'], 'chats_secretIcon': T['online'],
+        'chats_verifiedBackground': BRAND, 'chats_verifiedCheck': WHITE,
+        'chats_actionBackground': BRAND, 'chats_actionPressedBackground': BRAND_DARK,
+        'chats_actionIcon': WHITE, 'chats_actionUnreadBackground': BRAND,
+        'chats_menuBackground': P['list'], 'chats_menuTopBackground': P['sunken'],
+        'chats_menuTopBackgroundCats': BRAND, 'chats_menuName': T['header'],
+        'chats_menuPhone': T['muted'], 'chats_menuPhoneCats': T['muted'],
+        'chats_menuItemText': T['normal'], 'chats_menuItemIcon': T['interactive'],
+        'chats_menuTopShadow': P['divider'], 'chats_menuTopShadowCats': P['divider'],
+        'chats_tabUnreadActiveBackground': BRAND, 'chats_tabUnreadUnactiveBackground': P['muted_badge'],
+        'chats_archiveBackground': mix(T['muted'], P['list'], 0.7), 'chats_archivePinBackground': P['muted_badge'],
+        'chats_archiveIcon': WHITE, 'chats_archiveText': WHITE,
+        'chats_mentionIcon': WHITE, 'chats_unreadCounterMutedText' if False else '_x': None,
+        # chat
+        'chat_wallpaper': P['wall_mid'],
+        'chat_inBubble': P['bubble_in'], 'chat_inBubbleSelected': P['bubble_in_sel'],
+        'chat_outBubble': P['bubble_out'], 'chat_outBubbleSelected': P['bubble_out_sel'],
+        'chat_messageTextIn': T['normal'], 'chat_messageTextOut': T['normal'] if not d else T['header'],
+        'chat_messageLinkIn': T['link'], 'chat_messageLinkOut': T['link'] if not d else parse('#c9cdfb')[0],
+        'chat_inTimeText': T['muted'], 'chat_outTimeText': P['out_time'],
+        'chat_inTimeSelectedText': T['muted'], 'chat_outTimeSelectedText': P['out_time'],
+        'chat_outSentCheck': T['brand'] if not d else parse('#c9cdfb')[0],
+        'chat_outSentCheckRead': T['brand'] if not d else parse('#c9cdfb')[0],
+        'chat_outSentCheckSelected': T['brand'] if not d else parse('#c9cdfb')[0],
+        'chat_outSentCheckReadSelected': T['brand'] if not d else parse('#c9cdfb')[0],
+        'chat_outSentClock': P['out_time'], 'chat_inSentClock': T['muted'],
+        'chat_inReplyLine': BRAND, 'chat_outReplyLine': BRAND if not d else T['brand'],
+        'chat_inReplyNameText': T['brand'], 'chat_outReplyNameText': BRAND_DARK if not d else T['brand'],
+        'chat_inReplyMessageText': T['normal'], 'chat_outReplyMessageText': T['normal'],
+        'chat_inForwardedNameText': T['brand'], 'chat_outForwardedNameText': BRAND_DARK if not d else T['brand'],
+        'chat_inViaBotNameText': T['brand'], 'chat_outViaBotNameText': T['brand'],
+        'chat_messagePanelBackground': P['panel'], 'chat_messagePanelText': T['normal'],
+        'chat_messagePanelHint': T['muted'], 'chat_messagePanelIcons': T['interactive'],
+        'chat_messagePanelSend': BRAND, 'chat_messagePanelCursor': BRAND,
+        'chat_messagePanelVoiceBackground': BRAND, 'chat_recordedVoiceBackground': BRAND,
+        'chat_emojiPanelBackground': P['panel'], 'chat_emojiPanelIcon': T['interactive'],
+        'chat_emojiPanelIconSelected': BRAND, 'chat_emojiPanelNewTrending': BRAND,
+        'chat_goDownButton': P['panel'], 'chat_goDownButtonCounterBackground': BRAND,
+        'chat_serviceBackground': P['service'], 'chat_serviceText': WHITE,
+        'chat_serviceLink': WHITE, 'chat_serviceIcon': WHITE,
+        'chat_unreadMessagesStartBackground': P['panel'], 'chat_unreadMessagesStartText': T['danger'],
+        'chat_unreadMessagesStartArrowIcon': T['danger'],
+        'chat_topPanelBackground': P['panel'], 'chat_topPanelLine': BRAND,
+        'chat_topPanelTitle': T['brand'], 'chat_topPanelMessage': T['muted'],
+        'chat_inLoader': BRAND, 'chat_outLoader': BRAND if not d else T['brand'],
+        'chat_inFileBackground': mix(BRAND, P['bubble_in'], 0.15),
+        'chat_outFileBackground': mix(BRAND, P['bubble_out'], 0.2),
+        'chat_inAudioSeekbarFill': BRAND, 'chat_outAudioSeekbarFill': BRAND if not d else T['brand'],
+        'chat_inVoiceSeekbarFill': BRAND, 'chat_outVoiceSeekbarFill': BRAND if not d else T['brand'],
+        'chat_inMenu': T['muted'], 'chat_outMenu': P['out_time'],
+        'chat_inPreviewLine': BRAND, 'chat_outPreviewLine': BRAND if not d else T['brand'],
+        'chat_inSiteNameText': T['brand'], 'chat_outSiteNameText': BRAND_DARK if not d else T['brand'],
+        'chat_inContactNameText': T['brand'], 'chat_outContactNameText': BRAND_DARK if not d else T['brand'],
+        'chat_inBubbleShadow': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x33),
+        'chat_outBubbleShadow': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x33),
+        'chat_inBubbleSelectedOverlay': (*BRAND, 0x1a), 'chat_outBubbleSelectedOverlay': (*BRAND, 0x1a),
+        'chat_selectedBackground': (*BRAND, 0x24),
+        'chat_attachActiveTab': BRAND, 'chat_attachUnactiveTab': T['muted'],
+        'chat_attachCheckBoxBackground': BRAND,
+        'dialogBackground': P['menu'], 'dialogBackgroundGray': P['sunken'],
+        'dialogTextBlack': T['normal'], 'dialogTextGray': T['muted'], 'dialogTextGray2': T['muted'],
+        'dialogTextGray3': T['muted'], 'dialogTextBlue': T['brand'], 'dialogTextBlue2': T['brand'],
+        'dialogTextLink': T['link'], 'dialogButton': T['brand'], 'dialogIcon': T['interactive'],
+        'dialogRadioBackgroundChecked': BRAND, 'dialogCheckboxSquareBackground': BRAND,
+        'dialogLineProgress': BRAND, 'dialogTextHint': T['muted'],
+        'dialogInputField': P['divider'], 'dialogInputFieldActivated': BRAND,
+        'dialogFloatingButton': BRAND, 'dialogFloatingIcon': WHITE,
+        'dialogSearchBackground': P['sunken'], 'dialogSearchText': T['normal'],
+        'dialogSearchHint': T['muted'], 'dialogSearchIcon': T['muted'],
+        'dialogScrollGlow': P['list'], 'dialogTopBackground': BRAND,
+        'key_graySectionText' if False else 'graySectionText': T['muted'], 'graySection': P['sunken'],
+        'windowBackgroundWhiteRedText': T['danger'], 'windowBackgroundWhiteGreenText': T['online'],
+        'fastScrollActive': BRAND, 'progressCircle': BRAND, 'login_progressInner': P['divider'],
+        'login_progressOuter': BRAND, 'changephoneinfo_image2': BRAND,
+        'contextProgressInner1': mix(BRAND, P['list'], 0.3), 'contextProgressOuter1': BRAND,
+        'player_progress': BRAND, 'player_button': T['interactive'], 'player_buttonActive': BRAND,
+        'inappPlayerPlayPause': BRAND, 'inappPlayerBackground': P['panel'],
+        'inappPlayerTitle': T['normal'], 'inappPlayerPerformer': T['muted'],
+        'inappPlayerClose': T['interactive'],
+        'returnToCallBackground': BRAND, 'undo_background': mix(BLACK, P['raised'], 0.75 if not d else 0.2),
+        'undo_cancelColor': T['brand'] if d else parse('#949cf7')[0], 'undo_infoColor': WHITE,
+        'location_sendLocationBackground': BRAND, 'location_sendLiveLocationBackground': T['danger'],
+        'sharedMedia_linkPlaceholder': P['sunken'], 'sharedMedia_linkPlaceholderText': T['muted'],
+        'stickers_menu': T['muted'], 'stickers_menuSelector': P['sel_overlay'],
+        'chat_searchPanelIcons': T['interactive'], 'chat_searchPanelText': T['normal'],
+        'chat_fieldOverlayText': T['brand'], 'chat_stickersHintPanel': P['panel'],
+        'chat_botKeyboardButtonBackground': P['bubble_in'], 'chat_botKeyboardButtonText': T['normal'],
+        'chat_botButtonText': WHITE, 'chat_inlineResultIcon': BRAND,
+        'chat_status': T['online'] if False else T['muted'],
+        'chat_replyPanelIcons': BRAND, 'chat_replyPanelLine': P['divider'],
+        'chat_replyPanelName': T['brand'], 'chat_replyPanelClose': T['muted'],
+        'chat_reportSpam': T['danger'], 'chat_addContact': T['brand'],
+        'avatar_backgroundSaved': BRAND, 'avatar_backgroundArchived': P['muted_badge'],
+        'avatar_backgroundArchivedHidden': P['muted_badge'],
+        'chats_onlineCircle_' if False else 'windowBackgroundWhiteGrayLine': P['divider'],
+        'key_chat_wallpaper_gradient_rotation' if False else '_y': None,
+    }
+    return {k: v for k, v in ov.items() if v is not None and not k.startswith('_')}
+
+
+def argb_hex(v):
+    if isinstance(v, int):
+        return '#%08x' % (v & 0xffffffff)
+    if len(v) == 4:
+        r, g, b, a = v
+        return '#%02x%02x%02x%02x' % (a, int(round(r)), int(round(g)), int(round(b)))
+    return '#ff%02x%02x%02x' % tuple(int(round(x)) for x in v)
+
+
+def build_android(name, spec, P, wall):
+    base = android_base(spec['dark'])
+    out = {}
+    for k, v in base.items():
+        a = (v >> 24) & 0xff
+        rgb = ((v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff)
+        if k in ('wallpaperFileOffset',) or 'avatar_background' in k and k[-3:] in ('Red', 'Ora', 'Vio', 'een', 'Cya', 'ink', 'lue'):
+            out[k] = v
+            continue
+        nr = recolor(rgb, spec, k)
+        out[k] = (a << 24) | (nr[0] << 16) | (nr[1] << 8) | nr[2]
+    for k, v in android_overrides(spec, P).items():
+        out[k] = v
+    out.pop('wallpaperFileOffset', None)
+    buf = io.BytesIO()
+    wall.save(buf, 'JPEG', quality=93, subsampling=0, optimize=True)
+    lines = [f'{k}={argb_hex(v)}' for k, v in sorted(out.items())]
+    data = ('\n'.join(lines) + '\nWPS\n').encode() + buf.getvalue() + b'\nWPE\n'
+    path = os.path.join(OUT, f'Discord {spec["title"]}.attheme')
+    open(path, 'wb').write(data)
+    return path, len(out)
+
+
+# ---------------------------------------------------------------- Desktop
+def tdesk_base(dark):
+    fn = os.path.join(SRC, 'nightdt', 'colors.tdesktop-theme') if dark else os.path.join(SRC, 'colors.palette')
+    entries = []
+    for line in open(fn, encoding='utf-8'):
+        m = re.match(r'^(\w+):\s*([#\w]+);', line)
+        if m:
+            entries.append((m.group(1), m.group(2)))
+    return entries
+
+
+def tdesk_overrides(spec, P):
+    T = P; d = spec['dark']
+    out_text = T['normal'] if not d else T['header']
+    ov = {
+        'windowBg': P['list'], 'windowFg': T['normal'], 'windowBgOver': P['hover'],
+        'windowBgRipple': P['ripple'], 'windowFgOver': T['normal'], 'windowSubTextFg': T['muted'],
+        'windowSubTextFgOver': T['muted'], 'windowBoldFg': T['header'], 'windowBoldFgOver': T['header'],
+        'windowBgActive': BRAND, 'windowFgActive': WHITE, 'windowActiveTextFg': T['brand'],
+        'windowShadowFgFallback': P['list'],
+        'activeButtonBg': BRAND, 'activeButtonBgOver': BRAND_DARK, 'activeButtonBgRipple': mix(BLACK, BRAND, 0.25),
+        'activeButtonFg': WHITE, 'activeButtonFgOver': WHITE, 'lightButtonFg': T['brand'],
+        'lightButtonBgOver': P['hover'], 'lightButtonBgRipple': P['ripple'],
+        'titleBg': P['sunken'], 'titleBgActive': P['sunken'], 'titleFg': T['muted'], 'titleFgActive': T['normal'],
+        'dialogsBg': P['list'], 'dialogsBgOver': P['hover'], 'dialogsRippleBg': P['ripple'],
+        'dialogsBgActive': P['active_row'], 'dialogsNameFg': T['header'], 'dialogsTextFg': T['muted'],
+        'dialogsTextFgService': T['brand'], 'dialogsDraftFg': T['danger'], 'dialogsDateFg': T['muted'],
+        'dialogsUnreadBg': BRAND, 'dialogsUnreadBgMuted': P['muted_badge'], 'dialogsUnreadFg': WHITE,
+        'dialogsOnlineBadgeFg': T['online'], 'dialogsSentIconFg': T['brand'],
+        'dialogsVerifiedIconBg': BRAND, 'dialogsVerifiedIconFg': WHITE,
+        'dialogsNameFgActive': WHITE, 'dialogsTextFgActive': mix(WHITE, P['active_row'], 0.8),
+        'dialogsTextFgServiceActive': WHITE, 'dialogsDateFgActive': mix(WHITE, P['active_row'], 0.8),
+        'dialogsUnreadBgActive': WHITE, 'dialogsUnreadFgActive': BRAND,
+        'dialogsMenuIconFg': T['interactive'], 'dialogsMenuIconFgOver': T['normal'],
+        'filterInputInactiveBg': P['sunken'], 'filterInputActiveBg': P['raised'],
+        'filterInputBorderFg': BRAND,
+        'sideBarBg': P['sunken'], 'sideBarBgActive': P['list'], 'sideBarBgRipple': P['ripple'],
+        'sideBarTextFg': T['muted'], 'sideBarTextFgActive': T['header'],
+        'sideBarIconFg': T['interactive'], 'sideBarIconFgActive': BRAND if not d else T['brand'],
+        'sideBarBadgeBg': BRAND, 'sideBarBadgeBgMuted': P['muted_badge'], 'sideBarBadgeFg': WHITE,
+        'topBarBg': P['list'], 'historyComposeAreaBg': P['panel'], 'historyComposeAreaFg': T['normal'],
+        'historyComposeAreaFgService': T['muted'], 'historyComposeIconFg': T['interactive'],
+        'historyComposeIconFgOver': T['normal'], 'historySendIconFg': BRAND, 'historySendIconFgOver': BRAND_DARK,
+        'historyComposeButtonBg': P['panel'], 'historyComposeButtonBgOver': P['hover'],
+        'historyComposeButtonBgRipple': P['ripple'], 'historyPinnedBg': P['panel'],
+        'historyReplyBg': P['panel'], 'historyReplyIconFg': BRAND, 'historyToDownBg': P['panel'],
+        'msgInBg': P['bubble_in'], 'msgInBgSelected': P['bubble_in_sel'],
+        'msgOutBg': P['bubble_out'], 'msgOutBgSelected': P['bubble_out_sel'],
+        'historyTextInFg': T['normal'], 'historyTextOutFg': out_text,
+        'msgInDateFg': T['muted'], 'msgOutDateFg': P['out_time'],
+        'msgInDateFgSelected': T['muted'], 'msgOutDateFgSelected': P['out_time'],
+        'historyOutIconFg': T['brand'] if not d else parse('#c9cdfb')[0],
+        'historyOutIconFgSelected': T['brand'] if not d else parse('#c9cdfb')[0],
+        'historyLinkInFg': T['link'], 'historyLinkOutFg': T['link'] if not d else parse('#c9cdfb')[0],
+        'msgInReplyBarColor': BRAND, 'msgOutReplyBarColor': BRAND if not d else T['brand'],
+        'msgInServiceFg': T['brand'], 'msgOutServiceFg': BRAND_DARK if not d else T['brand'],
+        'msgServiceBg': P['service'], 'msgServiceFg': WHITE,
+        'msgInShadow': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x33),
+        'msgOutShadow': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x33),
+        'historyUnreadBarBg': P['panel'], 'historyUnreadBarFg': T['danger'],
+        'menuBg': P['menu'], 'menuBgOver': P['hover'], 'menuBgRipple': P['ripple'],
+        'menuIconFg': T['interactive'], 'menuIconFgOver': T['normal'],
+        'boxBg': P['menu'], 'boxTextFg': T['normal'], 'boxTitleFg': T['header'],
+        'boxSearchBg': P['menu'], 'boxDivider': P['divider'],
+        'scrollBarBg': (*T['muted'], 0x55), 'scrollBarBgOver': (*T['muted'], 0x88),
+        'checkboxFg': T['muted'], 'sliderBgActive': BRAND, 'mediaPlayerActiveFg': BRAND,
+        'emojiPanBg': P['menu'], 'emojiIconFgActive': BRAND,
+        'profileVerifiedCheckBg': BRAND, 'profileVerifiedCheckFg': WHITE,
+        'notificationBg': P['menu'],
+        'introTitleFg': T['header'], 'introDescriptionFg': T['muted'],
+    }
+    return ov
+
+
+def tdesk_hex(v):
+    if len(v) == 4:
+        r, g, b, a = v
+        return '#%02x%02x%02x%02x' % (int(round(r)), int(round(g)), int(round(b)), a)
+    return hexc(v)
+
+
+def build_desktop(name, spec, P, wall):
+    base = tdesk_base(spec['dark'])
+    keys = {k for k, _ in base}
+    ov = tdesk_overrides(spec, P)
+    lines = [f'// Discord {spec["title"]} ({spec["zh"]}) for Telegram Desktop',
+             '// Colours from Discord client CSS: gradient stops, angle, overlay opacities, text tokens.', '']
+    for k, v in base:
+        if k in ov:
+            val = tdesk_hex(ov[k])
+        elif v.startswith('#'):
+            rgb, a = parse(v)
+            val = hexc(recolor(rgb, spec, k)) + ('' if a == 255 else '%02x' % a)
+        else:
+            val = v  # reference to another key: keep
+        lines.append(f'{k}: {val};')
+    for k, v in ov.items():
+        if k not in keys:
+            pass  # unknown to this palette version; skip
+    buf = io.BytesIO()
+    wall.save(buf, 'JPEG', quality=93, subsampling=0, optimize=True)
+    path = os.path.join(OUT, f'Discord {spec["title"]}.tdesktop-theme')
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('colors.tdesktop-theme', '\n'.join(lines) + '\n')
+        z.writestr('background.jpg', buf.getvalue())
+    return path, len(base)
+
+
+# ---------------------------------------------------------------- main
+summary = {}
+for name, spec in THEMES.items():
+    P = palette(spec)
+    wall_phone = render(spec, 1440, 3200, spec['wall_op'])
+    wall_desk = render(spec, 2560, 1600, spec['wall_op'])
+    wall_phone.save(os.path.join(OUT, f'Discord {spec["title"]} wallpaper (phone).png'))
+    wall_desk.save(os.path.join(OUT, f'Discord {spec["title"]} wallpaper (desktop).png'))
+    a = build_android(name, spec, P, wall_phone)
+    d = build_desktop(name, spec, P, wall_desk)
+    summary[name] = dict(android=a, desktop=d, P={k: (tdesk_hex(v) if isinstance(v, tuple) else v) for k, v in P.items()})
+    print(spec['title'], a, d)
+    for k, v in summary[name]['P'].items():
+        print('   ', k, v)
+import json
+json.dump(summary, open(os.path.join(OUT, 'palette.json'), 'w'), indent=1, default=str)
