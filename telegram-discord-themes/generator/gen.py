@@ -14,6 +14,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from fixers import fix_android, fix_desktop, fix_ios
+from ramps import Snapper, PROTECT
 SRC = os.path.join(HERE, 'src')
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out')
 os.makedirs(OUT, exist_ok=True)
@@ -88,7 +89,7 @@ THEMES = {
         surfaces=dict(search='#dcdce9'),
         tones=dict(gallery='#6b78c4', file='#4f8fb5', location='#4f9e8c', contact='#c4936b',
                    poll='#8d7cc4', audio='#c46b8e'),
-        out_text2='#6f7596', out_accent='#4c58a0', bubble_in='#fbfbfe',
+        out_text2='#6f7596', out_accent='#434d93', bubble_in='#fbfbfe',
         service=(52, 60, 104, 0xb8),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
         wall_ff_op=0.58,
@@ -265,7 +266,7 @@ def recolor(rgb, spec, key=''):
     dark = spec['dark']
     bluish = 185 <= hd <= 250
     ah, al, as_ = colorsys.rgb_to_hls(*[x / 255 for x in parse(spec['accent'])[0]])
-    greenish_out = ((not dark) and 60 <= hd <= 170 and s > 0.12 and
+    greenish_out = (60 <= hd <= 170 and s > 0.12 and
                     re.search(r'(chat_out|chat_msgIv\w*Out|Out(?=[A-Z_]|$)|^historyScroll|SentIconFg)', key) is not None)
     if (bluish and s > 0.35 and (l > 0.28 or not dark)) or greenish_out:
         # Telegram blue / outgoing green -> the theme accent hue, never more saturated than the accent
@@ -539,10 +540,21 @@ def android_overrides(spec, P):
         'location_actionIcon': T['interactive'], 'location_actionActiveIcon': A,
         'location_sendLocationIcon': WHITE, 'location_sendLocationText': T['brand'],
         'chat_compact_background': P['list'],
+        'chat_outBubbleSelected': mix(A, P['bubble_out'], 0.14), 'chat_inDivider': mix(WHITE if d else BLACK, P['bubble_in'], 0.1),
+        'chat_outDivider': (*O2, 0x40), 'chat_outFileBackground': mix(A, P['bubble_out'], 0.22),
+        'chat_outTableBackground': mix(A, P['bubble_out'], 0.08), 'chat_outTableBorder': mix(A, P['bubble_out'], 0.22),
+        'chat_outArticleDetailsLine': mix(OA, P['bubble_out'], 0.3), 'chat_outArticleDetailsArrow': OA,
+        'chat_outArticleCodeScrollbar': mix(OA, P['bubble_out'], 0.3), 'chat_outArticleCodeScrollbarBackground': mix(OA, P['bubble_out'], 0.1),
+        'chat_outBubbleLocationPlaceholder': (*A, 0x1e), 'chat_inBubbleLocationPlaceholder': (*A, 0x1e),
+        'chat_editMediaButton': A, 'chat_recordedVoiceDarkerBackground': mix(A, P['bubble_out'], 0.5),
+        'chat_inTextSelectionHighlight': (*A, 0x40), 'chat_textSelectBackground': (*A, 0x40),
+        'chat_TextSelectionCursor': A, 'chat_inContactBackground': A,
+        'switchTrackBlue': mix(T['muted'], P['list'], 0.6), 'switchTrackBlueChecked': A,
+        'switchTrackBlueThumb': WHITE, 'switchTrackBlueThumbChecked': WHITE,
         'chat_inCodeBackground': WHITE if d else mix(A, T['muted'], 0.5),   # app applies its own alpha
         'chat_compact_reactionBackgroundSelected': A, 'chat_compact_reactionTextSelected': ON, 'sharedMedia_photoPlaceholder': P['raised'] if d else P['sunken'],
         'dialogGiftsBackground': P['sunken'], 'chat_inTableBackground': mix(A, P['bubble_in'], 0.08),
-        'chat_inTableBorder': mix(A, P['bubble_in'], 0.2), 'chat_inDivider': P['divider'],
+        'chat_inTableBorder': mix(A, P['bubble_in'], 0.2),
         'chat_inArticleCodeBackground': mix(A, P['bubble_in'], 0.1),
         'chat_mediaTimeBackground': (0, 0, 0, 0x66), 'chat_mediaInfoText': WHITE, 'chat_mediaTimeText': WHITE,
         'chat_mediaLoaderPhoto': (0, 0, 0, 0x66), 'chat_mediaLoaderPhotoSelected': (0, 0, 0, 0x80),
@@ -653,7 +665,12 @@ def build_android(name, spec, P, wall):
             return ((v >> 16) & 255, (v >> 8) & 255, v & 255, (v >> 24) & 255)
         return tuple(v) if len(v) == 4 else tuple(v) + (255,)
     colors = {k: norm(v) for k, v in out.items()}
-    repaired = fix_android(colors)
+    snapper = Snapper(spec)
+    for k, c_ in colors.items():
+        if not PROTECT.search(k) and c_[3] > 0:
+            colors[k] = tuple(snapper.snap(c_[:3])) + (c_[3],)
+    out.update(colors)
+    repaired = fix_android(colors, snapper)
     out.update(repaired)
     print(f'   android {spec["title"]}: {len(repaired)} contrast repairs', sorted(repaired)[:60])
     out['chat_outBubbleGradientAnimated'] = 1
@@ -819,6 +836,12 @@ def build_desktop(name, spec, P, wall):
     for k, v in ov.items():
         if k not in keys and k in light_keys:
             lines.append(f'{k}: {tdesk_hex(v)};')   # keys the base theme lacks would otherwise fall back to light defaults
+    snapper = Snapper(spec)
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\w+): #([0-9a-fA-F]{6})([0-9a-fA-F]{2})?;$', l)
+        if m and not PROTECT.search(m.group(1)):
+            rgb = parse('#' + m.group(2))[0]
+            lines[i] = f'{m.group(1)}: {hexc(snapper.snap(rgb))}{m.group(3) or ""};'
     final = dict(re.findall(r'^(\w+): ([#\w]+);', '\n'.join(lines), re.M))
     fallback = dict(light_base)
     def get(k, depth=0):
@@ -829,7 +852,7 @@ def build_desktop(name, spec, P, wall):
             rgb, a = parse(v)
             return tuple(rgb) + (a,)
         return get(v, depth + 1)
-    repaired = fix_desktop(get, set(final) | light_keys)
+    repaired = fix_desktop(get, set(final) | light_keys, snapper)
     print(f'   desktop {spec["title"]}: {len(repaired)} contrast repairs', sorted(repaired))
     idx = {re.match(r'^(\w+):', l).group(1): i for i, l in enumerate(lines) if re.match(r'^\w+:', l)}
     # freeze keys that merely reference a repaired key, so a repair never ripples into other places
@@ -899,7 +922,22 @@ def build_ios(spec, P):
     )
     tpl = open(os.path.join(HERE, 'ios_template.tgios-theme'), encoding='utf-8').read()
     path = os.path.join(OUT, f'Discord {spec["title"]}.tgios-theme')
-    text, rep_ = fix_ios(tpl.format(**V), V['list'], [parse(c_)[0] for c_ in spec['wall4']])
+    snapper = Snapper(spec)
+    raw_lines = tpl.format(**V).splitlines()
+    stack = []
+    for i, l in enumerate(raw_lines):
+        m = re.match(r'^(\s*)(\w+):\s*(\S*)$', l)
+        if not m:
+            continue
+        stack = stack[:len(m.group(1)) // 2] + [m.group(2)]
+        kpath, v = '.'.join(stack), m.group(3)
+        if re.search(r'(^chart\.|defaultWallpaper|bgList|outgoing\.bubble\.with\w+\.(bg|gradientBg)$|passcode)', kpath):
+            continue
+        if re.fullmatch(r'[0-9a-f]{6}', v):
+            raw_lines[i] = l[: l.rfind(v)] + '%02x%02x%02x' % snapper.snap(parse('#' + v)[0])
+        elif re.fullmatch(r'[0-9a-f]{8}', v):
+            raw_lines[i] = l[: l.rfind(v)] + v[:2] + '%02x%02x%02x' % snapper.snap(parse('#' + v[2:])[0])
+    text, rep_ = fix_ios('\n'.join(raw_lines) + '\n', V['list'], [parse(c_)[0] for c_ in spec['wall4']], snapper)
     print(f'   ios {spec["title"]}: {len(rep_)} contrast repairs', rep_)
     open(path, 'w', encoding='utf-8').write(text)
     return path

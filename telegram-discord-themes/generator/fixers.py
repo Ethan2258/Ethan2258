@@ -11,11 +11,16 @@ TARGET = 3.0          # icons, secondary text, labels on coloured buttons
 TARGET_MAIN = 4.5     # body text
 
 
-def fix_color(fg, bgs, ratio):
-    """Nearest colour (same hue) that reaches `ratio` against every background; tries both directions."""
+def fix_color(fg, bgs, ratio, snapper=None):
+    """Nearest colour that reaches `ratio` against every background: a design token if one fits,
+    otherwise the same hue moved in lightness (both directions tried)."""
     fg = tuple(fg[:3])
     if all(cr(fg, b) >= ratio for b in bgs):
         return None
+    if snapper is not None:
+        for c in snapper.candidates(fg)[:12]:
+            if all(cr(c, b) >= ratio for b in bgs):
+                return tuple(c)
     h, l, s = colorsys.rgb_to_hls(*[x / 255 for x in fg])
     best, best_score = None, -1
     for step in (-0.01, 0.01):
@@ -63,11 +68,14 @@ A_EXPLICIT = {
 }
 A_SKIP = {'chat_attachContactText', '_'}
 A_MAIN = {'chat_messageTextIn', 'chat_messageTextOut', 'chats_name', 'windowBackgroundWhiteBlackText',
-          'dialogTextBlack', 'chat_messagePanelText', 'actionBarDefaultTitle'}
+          'dialogTextBlack', 'chat_messagePanelText', 'actionBarDefaultTitle', 'chats_message', 'chats_nameMessage',
+          'windowBackgroundWhiteGrayText', 'chats_message_threeLines', 'chat_messageLinkIn', 'chat_messageLinkOut',
+          'chat_inFileNameText', 'chat_outFileNameText', 'chat_inReplyNameText', 'chat_outReplyNameText',
+          'chat_inReplyMessageText', 'chat_outReplyMessageText', 'chat_inForwardedNameText', 'chat_outForwardedNameText'}
 OUT_BUBBLE = ['chat_outBubble', 'chat_outBubbleGradient', 'chat_outBubbleGradient2', 'chat_outBubbleGradient3']
 
 
-def fix_android(colors):
+def fix_android(colors, snapper=None):
     """colors: key -> (r, g, b, a). Returns {key: (r, g, b, 255)} of repaired foregrounds."""
     names = set(colors)
     pairs = {}
@@ -93,7 +101,7 @@ def fix_android(colors):
         ratio = TARGET_MAIN if f in A_MAIN else TARGET
         if all(cr(c, b) >= ratio for c, b in zip(comp, bgs)):
             continue
-        new = fix_color(comp[0], bgs, ratio)
+        new = fix_color(comp[0], bgs, ratio, snapper)
         if new:
             fixed[f] = new + (255,)
     return fixed
@@ -102,12 +110,15 @@ def fix_android(colors):
 # ------------------------------------------------------------------------------------------ Desktop
 D_SKIP = {'trayCounterFgMacInvert', 'outlineButtonOutlineFg',
           'windowFgActive'}   # a fallback many keys reference on dark scrims; buttons set their own text
-D_EXPLICIT = {'activeButtonSecondaryFg': ['activeButtonBg'], 'activeButtonSecondaryFgOver': ['activeButtonBgOver'],
+D_EXPLICIT = {'dialogsTextFgActive': ['dialogsBgActive'], 'dialogsNameFgActive': ['dialogsBgActive'],
+              'activeButtonSecondaryFg': ['activeButtonBg'], 'activeButtonSecondaryFgOver': ['activeButtonBgOver'],
               'dialogsUnreadFg': ['dialogsUnreadBg', 'dialogsUnreadBgMuted']}
-D_MAIN = {'windowFg', 'windowBoldFg', 'dialogsNameFg', 'historyTextInFg', 'historyTextOutFg', 'boxTextFg'}
+D_MAIN = {'windowFg', 'windowBoldFg', 'dialogsNameFg', 'historyTextInFg', 'historyTextOutFg', 'boxTextFg',
+          'dialogsTextFg', 'dialogsTextFgActive', 'dialogsNameFgActive', 'windowSubTextFg',
+          'historyLinkInFg', 'historyLinkOutFg', 'msgInServiceFg', 'msgOutServiceFg'}
 
 
-def fix_desktop(get, names):
+def fix_desktop(get, names, snapper=None):
     """get(key) -> (r, g, b, a) resolving references. Returns {key: (r, g, b)} repaired."""
     pairs = {f: [b] for f, b in desktop_pairs(names)}
     pairs.update(D_EXPLICIT)
@@ -124,7 +135,7 @@ def fix_desktop(get, names):
         ratio = TARGET_MAIN if f in D_MAIN else TARGET
         if all(cr(over(fv, b), b) >= ratio for b in bgs):
             continue
-        new = fix_color(comp, bgs, ratio)
+        new = fix_color(comp, bgs, ratio, snapper)
         if new:
             fixed[f] = new
     return fixed
@@ -178,11 +189,11 @@ IOS_CONTEXT = [
     (r'^chat\.historyNav\.fg$', ['chat.historyNav.bg']),
     (r'^chat\.serviceMessage\.components\.with(Custom|Default)Wp\.primaryText$', ['__service__']),
 ]
-IOS_MAIN = re.compile(r'(primaryText|inputText_v2|title)$')
+IOS_MAIN = re.compile(r'(primaryText|inputText_v2|title|linkText|fileTitle|messageText)$')
 IOS_SKIP = re.compile(r'(segmented|disabled|Disabled|placeholder|Placeholder|reactionInactive|Separator|separator|stroke|Stroke|Highlight|highlight|knob|Selection|scam|textHighlight)')
 
 
-def fix_ios(text, base_hex, wall):
+def fix_ios(text, base_hex, wall, snapper=None):
     leaves = ios_parse(text)
     base = ios_rgba(base_hex)[:3]
     pairs = {}
@@ -214,7 +225,7 @@ def fix_ios(text, base_hex, wall):
         ratio = TARGET_MAIN if IOS_MAIN.search(path) else TARGET
         if all(cr(over(fg, b), b) >= ratio for b in bcols):
             continue
-        new = fix_color(over(fg, bcols[0]), bcols, ratio)
+        new = fix_color(over(fg, bcols[0]), bcols, ratio, snapper)
         if new:
             i = leaves[path][0]
             lines[i] = re.sub(r':\s*\S+$', ': %02x%02x%02x' % new, lines[i])
