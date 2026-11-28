@@ -249,8 +249,8 @@ chat:
         barPositive: 3dbf74
         barNegative: f2555a
       actionButtonsBg:
-        withWp: 9915141d
-        withoutWp: 9915141d
+        withWp: b3282636
+        withoutWp: b3282636
       actionButtonsStroke:
         withWp: 00000000
         withoutWp: 00000000
@@ -320,8 +320,8 @@ chat:
         barPositive: 3dbf74
         barNegative: f2555a
       actionButtonsBg:
-        withWp: 9915141d
-        withoutWp: 9915141d
+        withWp: b3282636
+        withoutWp: b3282636
       actionButtonsStroke:
         withWp: 00000000
         withoutWp: 00000000
@@ -359,8 +359,8 @@ chat:
     mediaDateAndStatusBg: 7f000000
     mediaDateAndStatusText: ffffff
     shareButtonBg:
-      withWp: 9915141d
-      withoutWp: 9915141d
+      withWp: b3282636
+      withoutWp: b3282636
     shareButtonStroke:
       withWp: 00000000
       withoutWp: 00000000
@@ -379,27 +379,27 @@ chat:
       fg: ffffff
     mediaHighlightOverlay: 99ffffff
     stickerPlaceholder:
-      withWp: 9915141d
-      withoutWp: 9915141d
+      withWp: b3282636
+      withoutWp: b3282636
     stickerPlaceholderShimmer:
       withWp: 19ffffff
       withoutWp: 19ffffff
   serviceMessage:
     components:
       withDefaultWp:
-        bg: 9915141d
+        bg: b3282636
         primaryText: ffffff
         linkHighlight: 1effffff
         scam: f2555a
-        dateFillStatic: 9915141d
-        dateFillFloat: 9915141d
+        dateFillStatic: b3282636
+        dateFillFloat: b3282636
       withCustomWp:
-        bg: 9915141d
+        bg: b3282636
         primaryText: ffffff
         linkHighlight: 1effffff
         scam: f2555a
-        dateFillStatic: 9915141d
-        dateFillFloat: 9915141d
+        dateFillStatic: b3282636
+        dateFillFloat: b3282636
     unreadBarBg: 282636
     unreadBarStroke: 282636
     unreadBarText: b4bdf0

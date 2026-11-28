@@ -130,7 +130,7 @@ THEMES = {
         accent='#8b97e0', accent_dark='#7482cc', on_accent='#14131c',
         title_color='#c3cbf5', saved_avatar=['#8a96dc', '#5f6bb5'],
         out_text2='#bfc3e0', out_accent='#c9d0ff', bubble_in=None,
-        service=(18, 16, 28, 0x99),
+        service=(34, 30, 52, 0xb3),
         # gradient colours at Discord's 0.6-0.7 black overlay
         wall_ff_op=0.62,
         out_grad=['#4a3c76', '#3a5288', '#533f80', '#354d82'],
@@ -431,7 +431,7 @@ def android_overrides(spec, P):
         'chat_goDownButton': P['panel'], 'chat_goDownButtonCounterBackground': BRAND,
         'chat_serviceBackground': P['service'], 'chat_serviceText': WHITE,
         'chat_serviceLink': WHITE, 'chat_serviceIcon': WHITE,
-        'chat_unreadMessagesStartBackground': P['panel'], 'chat_unreadMessagesStartText': T['danger'],
+        'chat_unreadMessagesStartBackground': (*P['raised'], 0xcc), 'chat_unreadMessagesStartText': T['danger'],
         'chat_unreadMessagesStartArrowIcon': T['danger'],
         'chat_topPanelBackground': P['panel'], 'chat_topPanelLine': BRAND,
         'chat_topPanelTitle': T['brand'], 'chat_topPanelMessage': T['muted'],
@@ -557,6 +557,26 @@ def android_overrides(spec, P):
         'location_actionIcon': T['interactive'], 'location_actionActiveIcon': A,
         'location_sendLocationIcon': WHITE, 'location_sendLocationText': T['brand'],
         'chat_compact_background': P['list'],
+        # --- small details: one secondary-text colour per bubble, consistent meta row ---
+        'chat_inViews': P['tertiary'], 'chat_inViewsSelected': P['tertiary'],
+        'chat_outViews': P['out_time'], 'chat_outViewsSelected': P['out_time'],
+        'chat_inReplyMediaMessageText': P['tertiary'], 'chat_inReplyMediaMessageSelectedText': P['tertiary'],
+        'chat_inAudioDurationText': P['tertiary'], 'chat_inAudioDurationSelectedText': P['tertiary'],
+        'chat_inVenueInfoText': P['tertiary'], 'chat_inVenueInfoSelectedText': P['tertiary'],
+        'chat_inFileInfoText': P['tertiary'], 'chat_inFileInfoSelectedText': P['tertiary'],
+        # reactions
+        'chat_inReactionButtonBackground': A, 'chat_inReactionButtonText': T['brand'], 'chat_inReactionButtonTextSelected': ON,
+        'chat_outReactionButtonBackground': A, 'chat_outReactionButtonText': OA, 'chat_outReactionButtonTextSelected': ON,
+        # inline bot buttons sit on the service (date-pill) background: white text like the pills
+        'chat_botButtonText': WHITE,
+        # online / typing in the chat header
+        'chat_status': T['brand'],
+        # dialogs
+        'dialogTextRed': T['danger'], 'dialogTextRed2': T['danger'], 'dialogRedIcon': T['danger'],
+        # code syntax in the theme's own tones
+        'code_keyword': nm['Violet'], 'code_constant': nm['Pink'], 'code_string': nm['Green'],
+        'code_number': nm['Orange'], 'code_function': nm['Cyan'], 'code_operator': T['muted'],
+        'code_comment': (*T['normal'], 0x8c),
         'chat_outBubbleSelected': mix(A, P['bubble_out'], 0.14), 'chat_inDivider': mix(WHITE if d else BLACK, P['bubble_in'], 0.1),
         'chat_outDivider': (*O2, 0x40), 'chat_outFileBackground': mix(A, P['bubble_out'], 0.22),
         'chat_outTableBackground': mix(A, P['bubble_out'], 0.08), 'chat_outTableBorder': mix(A, P['bubble_out'], 0.22),
@@ -827,6 +847,10 @@ def tdesk_overrides(spec, P):
         'msgFileOutBg': BRAND, 'msgFileOutBgOver': BRAND_DARK, 'msgFileOutBgSelected': BRAND_DARK,
         'msgFileThumbLinkOutFg': parse(spec['out_accent'])[0], 'msgFileThumbLinkOutFgSelected': parse(spec['out_accent'])[0],
         'callArrowFg': T['online'], 'callArrowMissedFg': T['danger'],
+        'historyFileInIconFg': parse(spec['on_accent'])[0], 'historyFileInIconFgSelected': parse(spec['on_accent'])[0],
+        'historyFileOutIconFg': parse(spec['on_accent'])[0], 'historyFileOutIconFgSelected': parse(spec['on_accent'])[0],
+        'historyFileInRadialFg': parse(spec['on_accent'])[0], 'historyFileOutRadialFg': parse(spec['on_accent'])[0],
+        'msgOutReplyBarColor': parse(spec['out_accent'])[0], 'profileStatusFgOver': T['muted'],
         'dialogsArchiveFg': T['normal'], 'dialogsArchiveFgOver': T['normal'],
         'emojiPanCategories': P['menu'], 'emojiPanHeaderBg': (*P['menu'], 0xf2),
         'msgInMonoFg': ensure_contrast(T['brand'], [P['bubble_in']], 4.5), 'msgInMonoFgSelected': ensure_contrast(T['brand'], [P['bubble_in']], 4.5),
