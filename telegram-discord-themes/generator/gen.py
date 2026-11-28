@@ -54,15 +54,18 @@ THEMES = {
         wall_op=0.7,      # bg-overlay-home (the big app background)
         list_op=0.8,      # bg-overlay-2 (the card in the mobile screenshot)
         text=dict(header='#060607', normal='#313338', muted='#5c5e66',
-                  interactive='#4e5058', link='#006ce7', brand='#4a6693',
+                  interactive='#4e5058', link='#4c58a0', brand='#4c58a0',
                   online='#24934f', danger='#f23f42'),
         tint_h=240, tint_s=0.22,
         # accent = midpoint of the two gradient colours (#3a7ba1 / #7f7eb9)
-        accent='#5c7cad', accent_dark='#4a6693',
+        accent='#6b78c4', accent_dark='#5562ab', on_accent='#ffffff',
+        title_color='#3d4785', saved_avatar=['#8b97dc', '#5d69b5'],
+        out_text2='#6f7596', out_accent='#4c58a0', bubble_in='#fbfbfe',
+        service=(76, 88, 140, 0x73),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
         wall4=['#ccccE3', '#9cbdd0', '#d9d8ea', '#bad1de'],
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
-        out_grad=['#76a4be', '#a5a5ce'],
+        out_grad=['#d9e4f2', '#e3def4'],
     ),
     'dusk': dict(
         title='Dusk', zh='黄昏', dark=True,
@@ -74,13 +77,16 @@ THEMES = {
         wall_op=0.8,      # bg-overlay-chat
         list_op=0.8,      # bg-overlay-2 / chat
         text=dict(header='#f2f3f5', normal='#dbdee1', muted='#949ba4',
-                  interactive='#b5bac1', link='#00a8fc', brand='#a9b6de',
+                  interactive='#b5bac1', link='#b4bdf0', brand='#b4bdf0',
                   online='#23a559', danger='#f23f42'),
         tint_h=255, tint_s=0.14,
-        accent='#7486bf', accent_dark='#5f6fa3',
+        accent='#8a96dc', accent_dark='#7280c8', on_accent='#15141c',
+        title_color='#c3cbf5', saved_avatar=['#8a96dc', '#5f6bb5'],
+        out_text2='#a9aecc', out_accent='#c3cbf5', bubble_in=None,
+        service=(0, 0, 0, 0x66),
         # gradient colours at Discord's 0.6-0.7 black overlay
         wall4=['#29202a', '#3a4154', '#1f1820', '#2c313f'],
-        out_grad=['#47384a', '#667292'],
+        out_grad=['#3b3352', '#3a4766'],
     ),
 }
 BRAND = (0x58, 0x65, 0xf2)
@@ -148,11 +154,11 @@ def palette(spec):
         P['menu'] = surface(spec, o['o3'])
         P['sel_overlay'] = (255, 255, 255, 0x14)
         P['muted_badge'] = parse('#4e5058')[0]
-        P['out_time'] = mix(WHITE, P['bubble_out'], 0.6)
+        P['out_time'] = parse(spec['out_text2'])[0]
         P['active_row'] = mix(BLACK, parse(spec['accent'])[0], 0.35)
         P['service'] = (0, 0, 0, 0x66)
     else:
-        P['bubble_in'] = mix(WHITE, grad_at(spec['stops'], 38), 0.94)
+        P['bubble_in'] = parse(spec['bubble_in'])[0]
         P['bubble_in_sel'] = surface(spec, o['o2'])
         g0, g1 = parse(spec['out_grad'][0])[0], parse(spec['out_grad'][1])[0]
         P['bubble_out'] = mix(g0, g1, 0.5)
@@ -164,9 +170,9 @@ def palette(spec):
         P['menu'] = surface(spec, o['o1'])
         P['sel_overlay'] = (0, 0, 0, 0x10)
         P['muted_badge'] = parse('#a3a6b4')[0]
-        P['out_time'] = mix(parse('#313338')[0], P['bubble_out'], 0.6)
+        P['out_time'] = parse(spec['out_text2'])[0]
         P['active_row'] = parse(spec['accent'])[0]
-        P['service'] = (*mix(BLACK, grad_at(spec['stops'], 5), 0.25), 0x99)
+        P['service'] = spec['service']
     for k, v in T.items():
         P[k] = parse(v)[0]
     return P
@@ -178,10 +184,12 @@ def recolor(rgb, spec, key=''):
     h, l, s = colorsys.rgb_to_hls(r, g, b)
     hd = h * 360
     dark = spec['dark']
-    bluish = 185 <= hd <= 230
-    if bluish and s > 0.35 and (l > 0.28 or not dark):
-        # Telegram blue accent -> Discord blurple (hue 235)
-        nh, ns, nl = 235 / 360, min(1, s * 1.35), l
+    bluish = 185 <= hd <= 250
+    ah, al, as_ = colorsys.rgb_to_hls(*[x / 255 for x in parse(spec['accent'])[0]])
+    greenish_out = (not dark) and key.startswith('chat_out') and 60 <= hd <= 170 and s > 0.12
+    if (bluish and s > 0.35 and (l > 0.28 or not dark)) or greenish_out:
+        # Telegram blue / outgoing green -> the theme accent hue, never more saturated than the accent
+        nh, ns, nl = ah, min(s, as_), l
     elif s < 0.14 or (dark and bluish and l <= 0.28) or (bluish and s <= 0.35):
         # neutrals / blue-grey surfaces -> theme tint at same lightness
         nh, nl = spec['tint_h'] / 360, l
@@ -380,6 +388,55 @@ def android_overrides(spec, P):
         'chats_onlineCircle_' if False else 'windowBackgroundWhiteGrayLine': P['divider'],
         'key_chat_wallpaper_gradient_rotation' if False else '_y': None,
     }
+    A = BRAND; ON = parse(spec['on_accent'])[0]; OA = parse(spec['out_accent'])[0]
+    O2 = parse(spec['out_text2'])[0]; OT = T['normal'] if not d else T['header']
+    sv = spec['saved_avatar']
+    ov.update({
+        # new glass UI (floating tab bar, bottom navigation) and the "Telegram" title
+        'telegram_color': A, 'telegram_color_text': parse(spec['title_color'])[0],
+        'telegram_color_dialogsLogo': A,
+        'glass_tabSelected': A, 'glass_tabSelectedText': T['brand'],
+        'glass_tabUnselected': T['interactive'],
+        'glass_defaultIcon': T['interactive'], 'glass_defaultText': T['normal'],
+        'glass_targetMainTabs': P['raised'] if not d else P['panel'],
+        'glass_targetMainTopPanel': P['raised'] if not d else P['panel'],
+        'chats_actionIcon': ON, 'chat_messagePanelVoiceBackground': A,
+        'chat_messagePanelSend': A, 'chats_unreadCounterText': ON if d else WHITE,
+        'avatar_backgroundSaved': parse(sv[0])[0], 'avatar_background2Saved': parse(sv[1])[0],
+        # outgoing bubble contents: no green leftovers
+        'chat_outFileNameText': OA, 'chat_outFileInfoText': O2, 'chat_outFileInfoSelectedText': O2,
+        'chat_outFileBackground': mix(A, P['bubble_out'], 0.18), 'chat_outFileBackgroundSelected': mix(A, P['bubble_out'], 0.26),
+        'chat_outFileProgress': ON, 'chat_outFileProgressSelected': ON,
+        'chat_outLoader': A, 'chat_outLoaderSelected': BRAND_DARK, 'chat_outMediaIcon': ON, 'chat_outMediaIconSelected': ON,
+        'chat_outAudioTitleText': OA, 'chat_outAudioPerfomerText': OT, 'chat_outAudioPerfomerSelectedText': OT,
+        'chat_outAudioDurationText': O2, 'chat_outAudioDurationSelectedText': O2,
+        'chat_outAudioSeekbar': mix(A, P['bubble_out'], 0.3), 'chat_outAudioCacheSeekbar': (*A, 0x40),
+        'chat_outAudioSeekbarSelected': mix(A, P['bubble_out'], 0.4), 'chat_outAudioSeekbarFill': A,
+        'chat_outAudioProgress': ON, 'chat_outAudioSelectedProgress': ON,
+        'chat_outVoiceSeekbar': mix(A, P['bubble_out'], 0.3), 'chat_outVoiceSeekbarSelected': mix(A, P['bubble_out'], 0.4),
+        'chat_outVoiceSeekbarFill': A,
+        'chat_outContactBackground': A, 'chat_outContactIcon': ON, 'chat_outContactNameText': OA,
+        'chat_outContactPhoneText': OT, 'chat_outContactPhoneSelectedText': OT,
+        'chat_outReplyLine': OA, 'chat_outReplyLine2': OA, 'chat_outQuote': OA,
+        'chat_outReplyNameText': OA, 'chat_outForwardedNameText': OA, 'chat_outViaBotNameText': OA,
+        'chat_outSiteNameText': OA, 'chat_outPreviewLine': OA,
+        'chat_outReplyMediaMessageText': O2, 'chat_outReplyMediaMessageSelectedText': O2,
+        'chat_outInstant': OA, 'chat_outInstantSelected': OA, 'chat_outPreviewInstantText': OA,
+        'chat_outReactionButtonBackground': A, 'chat_outReactionButtonText': OA,
+        'chat_outReactionButtonTextSelected': ON,
+        'chat_outTimeText': O2, 'chat_outTimeSelectedText': O2, 'chat_outAdminText': O2, 'chat_outAdminSelectedText': O2,
+        'chat_outSentClock': O2, 'chat_outSentClockSelected': O2,
+        'chat_outSentCheck': OA, 'chat_outSentCheckRead': OA, 'chat_outSentCheckSelected': OA, 'chat_outSentCheckReadSelected': OA,
+        'chat_outMenu': O2, 'chat_outMenuSelected': O2, 'chat_outLocationIcon': OA,
+        'chat_outTextSelectionCursor': OA, 'chat_outTextSelectionHighlight': (*A, 0x40),
+        'chat_outLinkSelectBackground': (*A, 0x33), 'chat_messageLinkOut': OA,
+        'chat_outTableBackground': mix(A, P['bubble_out'], 0.08), 'chat_outTableBorder': mix(A, P['bubble_out'], 0.2),
+        'chat_outDivider': (*O2, 0x33), 'chat_outPsaNameText': OA,
+        'chat_outBubbleGradient': parse(spec['out_grad'][1])[0],
+        'chat_messageTextOut': OT, 'chat_outReplyMessageText': OT,
+        'chat_outCodeBackground': (*A, 0x14),
+        'chat_outPollCorrectAnswer': T['online'],
+    })
     return {k: v for k, v in ov.items() if v is not None and not k.startswith('_')}
 
 
@@ -465,11 +522,11 @@ def tdesk_overrides(spec, P):
         'historyTextInFg': T['normal'], 'historyTextOutFg': out_text,
         'msgInDateFg': T['muted'], 'msgOutDateFg': P['out_time'],
         'msgInDateFgSelected': T['muted'], 'msgOutDateFgSelected': P['out_time'],
-        'historyOutIconFg': T['brand'] if not d else parse('#d3dbf2')[0],
-        'historyOutIconFgSelected': T['brand'] if not d else parse('#d3dbf2')[0],
-        'historyLinkInFg': T['link'], 'historyLinkOutFg': T['link'] if not d else parse('#d3dbf2')[0],
+        'historyOutIconFg': parse(spec['out_accent'])[0],
+        'historyOutIconFgSelected': parse(spec['out_accent'])[0],
+        'historyLinkInFg': T['link'], 'historyLinkOutFg': parse(spec['out_accent'])[0],
         'msgInReplyBarColor': BRAND, 'msgOutReplyBarColor': BRAND if not d else T['brand'],
-        'msgInServiceFg': T['brand'], 'msgOutServiceFg': BRAND_DARK if not d else T['brand'],
+        'msgInServiceFg': T['brand'], 'msgOutServiceFg': parse(spec['out_accent'])[0],
         'msgServiceBg': P['service'], 'msgServiceFg': WHITE,
         'msgInShadow': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x33),
         'msgOutShadow': (0, 0, 0, 0x14) if not d else (0, 0, 0, 0x33),
@@ -528,6 +585,7 @@ for name, spec in THEMES.items():
     a = build_android(name, spec, P, None)
     d = build_desktop(name, spec, P, None)
     P['wall4'] = spec['wall4']; P['out_grad'] = spec['out_grad']; P['accent'] = spec['accent']
+    for k in ('title_color', 'on_accent', 'out_accent', 'out_text2', 'saved_avatar', 'accent_dark'): P[k] = spec[k]
     P['bg_link'] = 'https://t.me/bg/' + '~'.join(c.lstrip('#').lower() for c in spec['wall4'])
     summary[name] = dict(android=a, desktop=d, P={k: (tdesk_hex(v) if isinstance(v, tuple) else v) for k, v in P.items()})
     print(spec['title'], a, d)
