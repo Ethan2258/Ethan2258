@@ -151,7 +151,7 @@ chatList:
   itemSelectedBg: {selected}
   title: {header}
   secretTitle: {online}
-  dateText: {muted}
+  dateText: {tertiary}
   authorName: {normal}
   messageText: {muted}
   messageHighlightedText: {normal}
@@ -223,7 +223,7 @@ chat:
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
       primaryText: {normal}
-      secondaryText: {muted}
+      secondaryText: {tertiary}
       linkText: {link}
       linkHighlight: {accentFaint}
       scam: {danger}

@@ -36,7 +36,7 @@ def hls_rgb(h, l, s):
 
 
 NEUTRAL = {
-    False: ['#ffffff', '#fbfbfe', '#f6f6fa', '#f2f2f8', '#ececf5', '#e5e5f1', '#dddde9', '#d3d3e0', '#c4c5d4',
+    False: ['#ffffff', '#fbfbfe', '#f7f7fc', '#f2f2f8', '#ececf5', '#e5e5f1', '#e0e0ed', '#dddde9', '#d3d3e0', '#c4c5d4',
             '#a9abbd', '#8b8ea1', '#6f7183', '#5d6074', '#4e5058', '#3c3e45', '#2b2c33', '#1f2026', '#060607', '#000000'],
     True: ['#000000', '#0f0e15', '#15141d', '#1c1a26', '#211f2c', '#24222f', '#282636', '#2c2a3a', '#353347',
            '#4a4860', '#5f5d78', '#77758e', '#8d8fa5', '#a8aabd', '#c4c6d4', '#e6e7ee', '#f7f8fb', '#ffffff'],

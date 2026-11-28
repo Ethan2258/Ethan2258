@@ -297,12 +297,70 @@ def desktop(P, title):
     return im
 
 
+def settings(P):
+    """Settings page + context menu + snackbar + attach sheet, to review secondary surfaces."""
+    im = Image.new('RGB', (W, H), c(P['sunken']))
+    d = ImageDraw.Draw(im, 'RGBA')
+    d.rectangle((0, 0, W, 110), fill=c(P['list']))
+    i_back(d, 34, 74, c(P['interactive'])); d.text((70, 58), '设置', fill=c(P['header']), font=f(28))
+    # profile card
+    d.rectangle((0, 110, W, 230), fill=c(P['list']))
+    grad_fill(im, (24, 124, 112, 212), 44, P['saved_avatar'][0], P['saved_avatar'][1], vertical=True)
+    d = ImageDraw.Draw(im, 'RGBA')
+    d.text((130, 140), 'Zyh', fill=c(P['header']), font=f(26)); d.text((130, 178), '在线', fill=c(P['brand']), font=f(19))
+    tones = P['tones']
+    sections = [[('通知与声音', tones['audio'], '', 'sw1'), ('隐私与安全', tones['location'], '', '>'), ('数据与存储', tones['file'], '1.2 GB', '>')],
+                [('聊天设置', tones['gallery'], '复古雨云', '>'), ('自动夜间模式', tones['poll'], '', 'sw0'), ('语言', tones['contact'], '简体中文', '>')]]
+    y = 246
+    for sec in sections:
+        d.text((24, y), '常规' if y < 300 else '外观', fill=c(P['brand']), font=f(17)); y += 30
+        for i, (lab, tone, val, kind) in enumerate(sec):
+            d.rectangle((0, y, W, y + 64), fill=c(P['list']))
+            d.rounded_rectangle((22, y + 14, 58, y + 50), 9, fill=c(tone))
+            d.text((76, y + 18), lab, fill=c(P['normal']), font=f(21))
+            if val: d.text((W - 44 - d.textlength(val, font=f(19)), y + 20), val, fill=c(P['brand']), font=f(19))
+            if kind == '>': d.text((W - 30, y + 16), '›', fill=c(P['tertiary']), font=f(26))
+            if kind.startswith('sw'):
+                on = kind == 'sw1'
+                d.rounded_rectangle((W - 78, y + 20, W - 24, y + 44), 12, fill=c(P['accent']) if on else c(P['divider']))
+                d.ellipse((W - 48 if on else W - 76, y + 22, W - 28 if on else W - 56, y + 42), fill=(255, 255, 255))
+            if i < len(sec) - 1: d.line((76, y + 64, W, y + 64), fill=c(P['divider']), width=1)
+            y += 65
+        y += 16
+    # context menu
+    mx, my = 250, 300
+    shadow(im, (mx, my, mx + 250, my + 200), 16, 50, 14)
+    d = ImageDraw.Draw(im, 'RGBA')
+    d.rounded_rectangle((mx, my, mx + 250, my + 200), 16, fill=c(P['menu']))
+    for j, lab in enumerate(['回复', '复制', '转发', '删除']):
+        yy = my + 14 + j * 46
+        col = c(P['danger']) if lab == '删除' else c(P['normal'])
+        d.ellipse((mx + 18, yy + 8, mx + 34, yy + 24), outline=c(P['danger']) if lab == '删除' else c(P['interactive']), width=2)
+        d.text((mx + 50, yy + 4), lab, fill=col, font=f(20))
+    # checkbox row + snackbar
+    d.rounded_rectangle((24, 778, 50, 804), 6, fill=c(P['accent']))
+    d.line((30, 791, 36, 798), fill=c(P['on_accent']), width=3); d.line((36, 798, 45, 784), fill=c(P['on_accent']), width=3)
+    d.text((62, 778), '同时删除对方的记录', fill=c(P['normal']), font=f(19))
+    d.rounded_rectangle((16, 830, W - 16, 884), 12, fill=(43, 44, 51) if not P['dark'] else (53, 51, 71))
+    d.text((34, 845), '消息已删除', fill=(255, 255, 255), font=f(19))
+    d.text((W - 80, 845), '撤销', fill=c('#b4bdf0'), font=f(19))
+    # attach sheet
+    d.rounded_rectangle((0, 910, W, H + 30), 24, fill=c(P['raised']))
+    for j, (lab, tk) in enumerate([('相册', 'gallery'), ('文件', 'file'), ('位置', 'location'), ('联系人', 'contact'), ('投票', 'poll'), ('音乐', 'audio')]):
+        cx = 50 + j * 88
+        d.ellipse((cx - 28, 950, cx + 28, 1006), fill=c(tones[tk]))
+        d.rounded_rectangle((cx - 9, 969, cx + 9, 987), 4, outline=(255, 255, 255) if not P['dark'] else c(P['on_accent']), width=3)
+        d.text((cx - d.textlength(lab, font=f(16)) / 2, 1016), lab, fill=c(P['muted']), font=f(16))
+    d.rounded_rectangle((W / 2 - 30, 922, W / 2 + 30, 928), 3, fill=c(P['divider']))
+    return im
+
+
 for name, data in pal.items():
     P = data['P']
     title = 'Retro Raincloud' if name == 'retro_raincloud' else 'Dusk'
     a, b = chat_list(P), chat(P)
-    sheet = Image.new('RGB', (W * 2 + 60, H + 40), (128, 128, 128))
-    sheet.paste(a, (20, 20)); sheet.paste(b, (W + 40, 20))
+    sheet = Image.new('RGB', (W * 3 + 80, H + 40), (128, 128, 128))
+    sheet.paste(a, (20, 20)); sheet.paste(b, (W + 40, 20)); sheet.paste(settings(P), (2 * W + 60, 20))
     sheet.save(os.path.join(OUT, f'preview {title}.png'))
     desktop(P, title).save(os.path.join(OUT, f'preview {title} desktop.png'))
     print('ok', title)

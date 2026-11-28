@@ -151,7 +151,7 @@ chatList:
   itemSelectedBg: 353347
   title: f7f8fb
   secretTitle: 3dbf74
-  dateText: a8aabd
+  dateText: 8d8fa5
   authorName: e6e7ee
   messageText: a8aabd
   messageHighlightedText: e6e7ee
@@ -201,10 +201,10 @@ chat:
     incoming:
       bubble:
         withWp:
-          bg: 2c2a3a
-          gradientBg: 2c2a3a
-          highlightedBg: 353347
-          stroke: 2c2a3a
+          bg: 211f2c
+          gradientBg: 211f2c
+          highlightedBg: 2c2a3a
+          stroke: 211f2c
           reactionInactiveBg: 2e8b97e0
           reactionInactiveFg: b4bdf0
           reactionActiveBg: 8b97e0
@@ -212,10 +212,10 @@ chat:
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
         withoutWp:
-          bg: 2c2a3a
-          gradientBg: 2c2a3a
-          highlightedBg: 353347
-          stroke: 2c2a3a
+          bg: 211f2c
+          gradientBg: 211f2c
+          highlightedBg: 2c2a3a
+          stroke: 211f2c
           reactionInactiveBg: 2e8b97e0
           reactionInactiveFg: b4bdf0
           reactionActiveBg: 8b97e0
@@ -223,7 +223,7 @@ chat:
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
       primaryText: e6e7ee
-      secondaryText: a8aabd
+      secondaryText: 8d8fa5
       linkText: a8b4ff
       linkHighlight: 2e8b97e0
       scam: f2555a
@@ -233,7 +233,7 @@ chat:
       accentControlDisabled: 80a8aabd
       mediaActiveControl: 8b97e0
       mediaInactiveControl: 4a4860
-      mediaControlInnerBg: 2c2a3a
+      mediaControlInnerBg: 211f2c
       pendingActivity: a8aabd
       fileTitle: b4bdf0
       fileDescription: a8aabd
@@ -332,10 +332,10 @@ chat:
       textSelectionKnob: 8b97e0
     freeform:
       withWp:
-        bg: 2c2a3a
-        gradientBg: 2c2a3a
-        highlightedBg: 353347
-        stroke: 2c2a3a
+        bg: 211f2c
+        gradientBg: 211f2c
+        highlightedBg: 2c2a3a
+        stroke: 211f2c
         reactionInactiveBg: 2e8b97e0
         reactionInactiveFg: b4bdf0
         reactionActiveBg: 8b97e0
@@ -343,10 +343,10 @@ chat:
         reactionInactiveMediaPlaceholder: 19000000
         reactionActiveMediaPlaceholder: 19000000
       withoutWp:
-        bg: 2c2a3a
-        gradientBg: 2c2a3a
-        highlightedBg: 353347
-        stroke: 2c2a3a
+        bg: 211f2c
+        gradientBg: 211f2c
+        highlightedBg: 2c2a3a
+        stroke: 211f2c
         reactionInactiveBg: 2e8b97e0
         reactionInactiveFg: b4bdf0
         reactionActiveBg: 8b97e0

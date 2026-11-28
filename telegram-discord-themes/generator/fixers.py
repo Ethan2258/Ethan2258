@@ -64,6 +64,14 @@ A_EXPLICIT = {
     'chat_outFileInfoText': ['chat_outBubble'], 'chat_outFileInfoSelectedText': ['chat_outBubbleSelected'],
     'chat_inFileNameText': ['chat_inBubble'], 'chat_outFileNameText': ['chat_outBubble'],
     'chats_actionIcon': ['chats_actionBackground'], 'profile_actionIcon': ['profile_actionBackground'],
+    'undo_cancelColor': ['undo_background'], 'undo_infoColor': ['undo_background'],
+    'chat_serviceText': ['chat_serviceBackground'], 'chat_serviceLink': ['chat_serviceBackground'],
+    'returnToCallText': ['returnToCallBackground'], 'chats_archiveText': ['chats_archiveBackground'],
+    'chats_archiveIcon': ['chats_archiveBackground'], 'contacts_inviteText': ['contacts_inviteBackground'],
+    'featuredStickers_buttonText': ['featuredStickers_addButton'], 'chat_botButtonText': ['chat_botKeyboardButtonBackground'],
+    'chat_botKeyboardButtonText': ['chat_botKeyboardButtonBackground'], 'switchThumb': ['switchTrack'],
+    'chat_attachIcon': ['chat_attachGalleryBackground', 'chat_attachFileBackground', 'chat_attachLocationBackground',
+                        'chat_attachContactBackground', 'chat_attachPollBackground', 'chat_attachAudioBackground'],
     'chat_messagePanelVoicePressed' if False else '_': [],
 }
 A_SKIP = {'chat_attachContactText', '_'}

@@ -78,7 +78,7 @@ THEMES = {
         # Discord .theme-light.custom-theme-background
         op=dict(o1=0.9, o2=0.8, o3=0.7, o4=0.6, o5=0.3, chat=0.9, home=0.7, card=0.9),
         wall_op=0.7,      # bg-overlay-home (the big app background)
-        list_op=0.8,      # bg-overlay-2 (the card in the mobile screenshot)
+        list_op=0.85,     # Discord light overlay steps: 0.8 gaps/search, 0.85 surface, 0.95 floating
         text=dict(header='#060607', normal='#1f2026', muted='#4e5058',
                   interactive='#3c3e45', link='#4c58a0', brand='#4c58a0',
                   online='#24934f', danger='#f23f42'),
@@ -86,11 +86,14 @@ THEMES = {
         # accent = midpoint of the two gradient colours (#3a7ba1 / #7f7eb9)
         accent='#6b78c4', accent_dark='#5562ab', on_accent='#ffffff',
         title_color='#3d4785', saved_avatar=['#8b97dc', '#5d69b5'],
-        surfaces=dict(search='#dcdce9'),
-        tones=dict(gallery='#6b78c4', file='#4f8fb5', location='#4f9e8c', contact='#c4936b',
+        surfaces=dict(list='#ececf5', raised='#f7f7fc', panel='#f7f7fc', menu='#f7f7fc', sunken='#e0e0ed',
+                      step='#e5e5f1', search='#e5e5f1', divider='#dddde9', bubble_in='#ffffff',
+                      bubble_in_sel='#ececf5', hover='#e5e5f1', ripple='#dddde9', muted_badge='#8b8ea1'),
+        tertiary='#6f7183',
+        tones=dict(gallery='#6b78c4', file='#4f8fb5', location='#46927f', contact='#b07d55',
                    poll='#8d7cc4', audio='#c46b8e'),
-        out_text2='#5d6386', out_accent='#434d93', bubble_in='#fbfbfe',
-        service=(52, 60, 104, 0xb8),
+        out_text2='#5d6386', out_accent='#434d93', bubble_in='#ffffff',
+        service=(52, 70, 108, 0xa6),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
         wall_ff_op=0.58,
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
@@ -112,10 +115,10 @@ THEMES = {
                   online='#3dbf74', danger='#f2555a'),
         # surfaces: dusk purple-navy instead of neutral grey/black; search fields sit one step lighter
         surfaces=dict(list='#1c1a26', raised='#282636', sunken='#15141d', step='#24222f',
-                      divider='#2e2c3d', bubble_in='#2a2838', bubble_in_sel='#353347',
+                      divider='#2e2c3d', bubble_in='#211f2c', bubble_in_sel='#2c2a3a',
                       panel='#232130', menu='#282636', muted_badge='#77758e',
                       hover='#24222f', ripple='#2c2a3a', search='#2b2939'),
-        wall_top='#2b2338', wall_bottom='#34405c',
+        wall_top='#2b2338', wall_bottom='#34405c', tertiary='#8d8fa5',
         tones=dict(gallery='#8b97e0', file='#6fa8d6', location='#6cbfa8', contact='#d9a77e',
                    poll='#a898e0', audio='#e08aa8'),
         tint_h=255, tint_s=0.14,
@@ -254,6 +257,7 @@ def palette(spec):
         P[k] = parse(v)[0]
     for k, v in spec.get('surfaces', {}).items():
         P[k] = parse(v)[0]
+    P['tertiary'] = parse(spec['tertiary'])[0]
     P.setdefault('search', P['sunken'])
     return P
 
@@ -362,7 +366,7 @@ def android_overrides(spec, P):
         'chats_name': T['header'], 'chats_message': T['muted'], 'chats_message_threeLines': T['muted'],
         'chats_nameMessage': T['normal'], 'chats_nameMessage_threeLines': T['normal'],
         'chats_actionMessage': T['brand'], 'chats_attachMessage': T['brand'],
-        'chats_date': T['muted'], 'chats_draft': T['danger'],
+        'chats_date': P['tertiary'], 'chats_draft': T['danger'],
         'chats_unreadCounter': BRAND, 'chats_unreadCounterMuted': P['muted_badge'],
         'chats_unreadCounterText': WHITE, 'chats_onlineCircle': T['online'],
         'chats_sentCheck': T['brand'], 'chats_sentReadCheck': T['brand'], 'chats_sentClock': T['muted'],
@@ -393,8 +397,8 @@ def android_overrides(spec, P):
         'chat_outBubble': parse(spec['out_grad'][0])[0], 'chat_outBubbleSelected': P['bubble_out_sel'],
         'chat_messageTextIn': T['normal'], 'chat_messageTextOut': T['normal'] if not d else T['header'],
         'chat_messageLinkIn': T['link'], 'chat_messageLinkOut': T['link'] if not d else parse('#d3dbf2')[0],
-        'chat_inTimeText': T['muted'], 'chat_outTimeText': P['out_time'],
-        'chat_inTimeSelectedText': T['muted'], 'chat_outTimeSelectedText': P['out_time'],
+        'chat_inTimeText': P['tertiary'], 'chat_outTimeText': P['out_time'],
+        'chat_inTimeSelectedText': P['tertiary'], 'chat_outTimeSelectedText': P['out_time'],
         'chat_outSentCheck': T['brand'] if not d else parse('#d3dbf2')[0],
         'chat_outSentCheckRead': T['brand'] if not d else parse('#d3dbf2')[0],
         'chat_outSentCheckSelected': T['brand'] if not d else parse('#d3dbf2')[0],
@@ -454,8 +458,8 @@ def android_overrides(spec, P):
         'inappPlayerPlayPause': BRAND, 'inappPlayerBackground': P['panel'],
         'inappPlayerTitle': T['normal'], 'inappPlayerPerformer': T['muted'],
         'inappPlayerClose': T['interactive'],
-        'returnToCallBackground': BRAND, 'undo_background': mix(BLACK, P['raised'], 0.75 if not d else 0.2),
-        'undo_cancelColor': T['brand'] if d else T['brand'], 'undo_infoColor': WHITE,
+        'returnToCallBackground': BRAND, 'undo_background': parse('#2b2c33' if not d else '#353347')[0],
+        'undo_cancelColor': parse('#b4bdf0')[0], 'undo_infoColor': WHITE,
         'location_sendLocationBackground': BRAND, 'location_sendLiveLocationBackground': T['danger'],
         'sharedMedia_linkPlaceholder': P['sunken'], 'sharedMedia_linkPlaceholderText': T['muted'],
         'stickers_menu': T['muted'], 'stickers_menuSelector': P['sel_overlay'],
@@ -569,7 +573,7 @@ def android_overrides(spec, P):
         'chat_attachGalleryBackground': tn['gallery'], 'chat_attachPhotoBackground': tn['gallery'],
         'chat_attachAudioBackground': tn['audio'], 'chat_attachLocationBackground': tn['location'],
         'chat_attachContactBackground': tn['contact'], 'chat_attachPollBackground': tn['poll'],
-        'chat_attachIcon': WHITE, 'chat_attachContactText': tn['contact'],
+        'chat_attachIcon': WHITE if not d else ON, 'chat_attachContactText': tn['contact'],
         'chat_attachCheckBoxBackground': A, 'chat_attachCheckBoxCheck': ON,
         'chat_attachPermissionMark': T['danger'], 'chat_attachPermissionImage': T['muted'],
         'chat_attachPermissionText': T['muted'], 'chat_attachEmptyImage': T['muted'],
@@ -707,7 +711,7 @@ def tdesk_overrides(spec, P):
         'titleBg': P['sunken'], 'titleBgActive': P['sunken'], 'titleFg': T['muted'], 'titleFgActive': T['normal'],
         'dialogsBg': P['list'], 'dialogsBgOver': P['hover'], 'dialogsRippleBg': P['ripple'],
         'dialogsBgActive': P['active_row'], 'dialogsNameFg': T['header'], 'dialogsTextFg': T['muted'],
-        'dialogsTextFgService': T['brand'], 'dialogsDraftFg': T['danger'], 'dialogsDateFg': T['muted'],
+        'dialogsTextFgService': T['brand'], 'dialogsDraftFg': T['danger'], 'dialogsDateFg': P['tertiary'],
         'dialogsUnreadBg': BRAND, 'dialogsUnreadBgMuted': P['muted_badge'], 'dialogsUnreadFg': WHITE,
         'dialogsOnlineBadgeFg': T['online'], 'dialogsSentIconFg': T['brand'],
         'dialogsVerifiedIconBg': BRAND, 'dialogsVerifiedIconFg': WHITE,
@@ -730,8 +734,8 @@ def tdesk_overrides(spec, P):
         'msgInBg': P['bubble_in'], 'msgInBgSelected': P['bubble_in_sel'],
         'msgOutBg': P['bubble_out'], 'msgOutBgSelected': P['bubble_out_sel'],
         'historyTextInFg': T['normal'], 'historyTextOutFg': out_text,
-        'msgInDateFg': T['muted'], 'msgOutDateFg': P['out_time'],
-        'msgInDateFgSelected': T['muted'], 'msgOutDateFgSelected': P['out_time'],
+        'msgInDateFg': P['tertiary'], 'msgOutDateFg': P['out_time'],
+        'msgInDateFgSelected': P['tertiary'], 'msgOutDateFgSelected': P['out_time'],
         'historyOutIconFg': parse(spec['out_accent'])[0],
         'historyOutIconFgSelected': parse(spec['out_accent'])[0],
         'historyLinkInFg': T['link'], 'historyLinkOutFg': parse(spec['out_accent'])[0],
@@ -901,7 +905,7 @@ def build_ios(spec, P):
     V = dict(
         name=f'Discord {spec["title"]}', basedOn='night' if d else 'day', dark='true' if d else 'false',
         statusBar='white' if d else 'black', keyboard='dark' if d else 'light', bgType='dark' if d else 'light',
-        header=ios_hex(P['header']), normal=ios_hex(P['normal']), muted=ios_hex(P['muted']),
+        header=ios_hex(P['header']), normal=ios_hex(P['normal']), muted=ios_hex(P['muted']), tertiary=ios_hex(P['tertiary']),
         muted_a=ios_hex(P['muted'], 0x80), interactive=ios_hex(P['interactive']), brand=ios_hex(P['brand']),
         link=ios_hex(P['link']), accent=ios_hex(A), onAccent=ios_hex(spec['on_accent']),
         accentSoft=ios_hex(mix(A, base, 0.4)), accentFaint=ios_hex(A, 0x2e),
@@ -963,7 +967,7 @@ for name, spec in THEMES.items():
     d = build_desktop(name, spec, P, None)
     build_ios(spec, P)
     P['wall4'] = spec['wall4']; P['out_grad'] = spec['out_grad']; P['accent'] = spec['accent']
-    for k in ('title_color', 'on_accent', 'out_accent', 'out_text2', 'saved_avatar', 'accent_dark', 'names', 'dark'): P[k] = spec[k]
+    for k in ('title_color', 'on_accent', 'out_accent', 'out_text2', 'saved_avatar', 'accent_dark', 'names', 'dark', 'tones'): P[k] = spec[k]
     P['bg_link'] = 'https://t.me/bg/' + '~'.join(c.lstrip('#').lower() for c in spec['wall4'])
     summary[name] = dict(android=a, desktop=d, P={k: (tdesk_hex(v) if isinstance(v, tuple) else v) for k, v in P.items()})
     print(spec['title'], a, d)
