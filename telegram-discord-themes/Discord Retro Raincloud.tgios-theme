@@ -262,61 +262,61 @@ chat:
     outgoing:
       bubble:
         withWp:
-          bg: d3e3f6
-          gradientBg: dce3f7
+          bg: 336f93
+          gradientBg: 5f5ea9
           bgList:
-            0: d3e3f6
-            1: dce3f7
-            2: d2e9f3
-            3: e1e7f8
-          highlightedBg: c5ccda
-          stroke: d5e4f8
-          reactionInactiveBg: 2e2f7bd9
-          reactionInactiveFg: 1b56a3
-          reactionActiveBg: 2f7bd9
-          reactionActiveFg: ffffff
+            0: 336f93
+            1: 5f5ea9
+            2: 306a8b
+            3: 6261a8
+          highlightedBg: 2f527f
+          stroke: 2f527f
+          reactionInactiveBg: 33ffffff
+          reactionInactiveFg: e8f0ff
+          reactionActiveBg: ffffff
+          reactionActiveFg: 2f527f
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
         withoutWp:
-          bg: d3e3f6
-          gradientBg: dce3f7
+          bg: 336f93
+          gradientBg: 5f5ea9
           bgList:
-            0: d3e3f6
-            1: dce3f7
-            2: d2e9f3
-            3: e1e7f8
-          highlightedBg: c5ccda
-          stroke: d5e4f8
-          reactionInactiveBg: 2e2f7bd9
-          reactionInactiveFg: 1b56a3
-          reactionActiveBg: 2f7bd9
-          reactionActiveFg: ffffff
+            0: 336f93
+            1: 5f5ea9
+            2: 306a8b
+            3: 6261a8
+          highlightedBg: 2f527f
+          stroke: 2f527f
+          reactionInactiveBg: 33ffffff
+          reactionInactiveFg: e8f0ff
+          reactionActiveBg: ffffff
+          reactionActiveFg: 2f527f
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
-      primaryText: 1e2128
-      secondaryText: 5b6273
-      linkText: 1b56a3
-      linkHighlight: 2e2f7bd9
+      primaryText: ffffff
+      secondaryText: dde2ec
+      linkText: e8f0ff
+      linkHighlight: 33ffffff
       scam: e5484d
       textHighlight: e3a23b
-      accentText: 1b56a3
-      accentControl: 1b56a3
-      accentControlDisabled: 5b6273
-      mediaActiveControl: 2f7bd9
+      accentText: e8f0ff
+      accentControl: e8f0ff
+      accentControlDisabled: dde2ec
+      mediaActiveControl: ffffff
       mediaInactiveControl: 98b9e2
-      mediaControlInnerBg: d5e4f8
-      pendingActivity: 5b6273
-      fileTitle: 1b56a3
-      fileDescription: 5b6273
-      fileDuration: 5b6273
+      mediaControlInnerBg: 2f527f
+      pendingActivity: dde2ec
+      fileTitle: e8f0ff
+      fileDescription: dde2ec
+      fileDuration: dde2ec
       mediaPlaceholder: e3e8f1
       polls:
-        radioButton: 5b6273
-        radioProgress: 2f7bd9
-        highlight: 2e2f7bd9
+        radioButton: dde2ec
+        radioProgress: ffffff
+        highlight: 33ffffff
         separator: d5dbe7
-        bar: 2f7bd9
-        barIconForeground: ffffff
+        bar: ffffff
+        barIconForeground: 2f527f
         barPositive: 24934f
         barNegative: e5484d
       actionButtonsBg:
@@ -328,8 +328,8 @@ chat:
       actionButtonsText:
         withWp: ffffff
         withoutWp: ffffff
-      textSelection: 2e2f7bd9
-      textSelectionKnob: 2f7bd9
+      textSelection: 33ffffff
+      textSelectionKnob: ffffff
     freeform:
       withWp:
         bg: ffffff
@@ -355,7 +355,7 @@ chat:
         reactionActiveMediaPlaceholder: 19000000
     infoPrimaryText: 1e2128
     infoLinkText: 1f62b8
-    outgoingCheck: 1b56a3
+    outgoingCheck: e8f0ff
     mediaDateAndStatusBg: 7f000000
     mediaDateAndStatusText: ffffff
     shareButtonBg:

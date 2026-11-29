@@ -271,10 +271,10 @@ chat:
             3: {out3}
           highlightedBg: {outSel}
           stroke: {out0}
-          reactionInactiveBg: {accentFaint}
+          reactionInactiveBg: {outFaint}
           reactionInactiveFg: {outAccent}
-          reactionActiveBg: {accent}
-          reactionActiveFg: {onAccent}
+          reactionActiveBg: {outCtl}
+          reactionActiveFg: {outCtlOn}
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
         withoutWp:
@@ -287,23 +287,23 @@ chat:
             3: {out3}
           highlightedBg: {outSel}
           stroke: {out0}
-          reactionInactiveBg: {accentFaint}
+          reactionInactiveBg: {outFaint}
           reactionInactiveFg: {outAccent}
-          reactionActiveBg: {accent}
-          reactionActiveFg: {onAccent}
+          reactionActiveBg: {outCtl}
+          reactionActiveFg: {outCtlOn}
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
       primaryText: {outText}
       secondaryText: {outText2}
       linkText: {outAccent}
-      linkHighlight: {accentFaint}
+      linkHighlight: {outFaint}
       scam: {danger}
       textHighlight: ffe438
       accentText: {outAccent}
       accentControl: {outAccent}
       accentControlDisabled: {outText2}
-      mediaActiveControl: {accent}
-      mediaInactiveControl: {accentSoft}
+      mediaActiveControl: {outCtl}
+      mediaInactiveControl: {outCtlSoft}
       mediaControlInnerBg: {out0}
       pendingActivity: {outText2}
       fileTitle: {outAccent}
@@ -312,11 +312,11 @@ chat:
       mediaPlaceholder: {sunken}
       polls:
         radioButton: {outText2}
-        radioProgress: {accent}
-        highlight: {accentFaint}
+        radioProgress: {outCtl}
+        highlight: {outFaint}
         separator: {divider}
-        bar: {accent}
-        barIconForeground: {onAccent}
+        bar: {outCtl}
+        barIconForeground: {outCtlOn}
         barPositive: {online}
         barNegative: {danger}
       actionButtonsBg:
@@ -328,8 +328,8 @@ chat:
       actionButtonsText:
         withWp: ffffff
         withoutWp: ffffff
-      textSelection: {accentFaint}
-      textSelectionKnob: {accent}
+      textSelection: {outFaint}
+      textSelectionKnob: {outCtl}
     freeform:
       withWp:
         bg: {inBubble}

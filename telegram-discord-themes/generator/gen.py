@@ -96,12 +96,14 @@ THEMES = {
         wall_light=['#b8cfdd', '#c3c8e0', '#a0c0d2', '#cad0e6'],
         tones=dict(gallery='#2f7bd9', file='#3f8fb0', location='#46927f', contact='#b07d55',
                    poll='#8d7cc4', audio='#c46b8e'),
-        out_text2='#56627e', out_accent='#1b56a3', bubble_in='#ffffff',
+        out_text='#ffffff', out_text2='#dbe5f2', out_accent='#e8f0ff', bubble_in='#ffffff',
+        out_ctl='#ffffff', out_ctl_on='#2f5f8c',     # controls inside the saturated outgoing bubbles
         service=(42, 60, 98, 0xb3),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
         wall_ff_op=0.58,
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
-        out_grad=['#d3e3f6', '#dce3f7', '#d2e9f3', '#e1e7f8'],   # blue / periwinkle-blue / aqua / pale blue
+        # outgoing bubbles = Retro Raincloud's own gradient (steel blue <-> lavender), deep enough for white text
+        out_grad=['#336f93', '#5f5ea9', '#306a8b', '#6261a8'],
         names=dict(Red='#c45a6e', Orange='#c27a4c', Violet='#7d64c4', Green='#3d8f7d',
                    Cyan='#3b88a8', Blue='#5868bd', Pink='#b45ca2', Yellow='#a8883a'),
     ),
@@ -129,11 +131,12 @@ THEMES = {
         tint_h=255, tint_s=0.14,
         accent='#6f7cf5', accent_dark='#5c68e0', on_accent='#ffffff',
         title_color='#c2c8ff', saved_avatar=['#8f99f7', '#5b67d8'],
-        out_text2='#bfc3e0', out_accent='#d0d5ff', bubble_in=None,
+        out_text='#ffffff', out_text2='#d3d8f2', out_accent='#e3e6ff', bubble_in=None,
+        out_ctl='#ffffff', out_ctl_on='#4a3f8c',
         service=(34, 30, 52, 0xb3),
         # gradient colours at Discord's 0.6-0.7 black overlay
         wall_ff_op=0.62,
-        out_grad=['#4a3c76', '#3a5288', '#533f80', '#354d82'],
+        out_grad=['#5b4895', '#3d5ba6', '#6a4b9c', '#3a55a0'],   # Dusk: purple <-> blue, vivid
         names=dict(Red='#f08da0', Orange='#eaae84', Violet='#b49ef2', Green='#80d2ba',
                    Cyan='#80c4e2', Blue='#9caaf2', Pink='#e69cd4', Yellow='#e6cb7e'),
     ),
@@ -490,7 +493,7 @@ def android_overrides(spec, P):
         'key_chat_wallpaper_gradient_rotation' if False else '_y': None,
     }
     A = BRAND; ON = parse(spec['on_accent'])[0]; OA = parse(spec['out_accent'])[0]
-    O2 = parse(spec['out_text2'])[0]; OT = T['normal'] if not d else T['header']
+    O2 = parse(spec['out_text2'])[0]; OT = parse(spec['out_text'])[0]
     sv = spec['saved_avatar']
     ov.update({
         # new glass UI (floating tab bar, bottom navigation) and the "Telegram" title
@@ -631,6 +634,34 @@ def android_overrides(spec, P):
         'chat_botKeyboardButtonBackground': P['raised'], 'chat_botKeyboardButtonBackgroundPressed': P['step'] if 'step' in P else P['hover'],
         'chat_botKeyboardButtonText': T['normal'],
     })
+    # controls inside the (now saturated, multi-colour) outgoing bubbles: white circles / fills, deep glyphs
+    OC, OCN, BO = parse(spec['out_ctl'])[0], parse(spec['out_ctl_on'])[0], P['bubble_out']
+    ov.update({
+        'chat_messageTextOut': OT, 'chat_outReplyMessageText': OT, 'chat_outAudioPerfomerText': OT,
+        'chat_outAudioPerfomerSelectedText': OT, 'chat_outContactPhoneText': O2, 'chat_outContactPhoneSelectedText': O2,
+        'chat_outLoader': OC, 'chat_outLoaderSelected': mix(BLACK, OC, 0.08), 'chat_outMediaIcon': OCN, 'chat_outMediaIconSelected': OCN,
+        'chat_outFileBackground': OC, 'chat_outFileBackgroundSelected': mix(BLACK, OC, 0.08),
+        'chat_outFileProgress': OCN, 'chat_outFileProgressSelected': OCN,
+        'chat_outAudioSeekbar': mix(OC, BO, 0.35), 'chat_outAudioSeekbarSelected': mix(OC, BO, 0.45),
+        'chat_outAudioCacheSeekbar': (*OC, 0x40), 'chat_outAudioSeekbarFill': OC,
+        'chat_outVoiceSeekbar': mix(OC, BO, 0.35), 'chat_outVoiceSeekbarSelected': mix(OC, BO, 0.45), 'chat_outVoiceSeekbarFill': OC,
+        'chat_outAudioProgress': OCN, 'chat_outAudioSelectedProgress': OCN,
+        'chat_outReactionButtonBackground': OC, 'chat_outReactionButtonText': OT, 'chat_outReactionButtonTextSelected': OCN,
+        'chat_outContactBackground': OC, 'chat_outContactIcon': OCN,
+        'chat_outTextSelectionHighlight': (*OC, 0x40), 'chat_outTextSelectionCursor': OC,
+        'chat_outLinkSelectBackground': (*OC, 0x33), 'chat_outCodeBackground': (*OC, 0x26),
+        'chat_outTableBackground': mix(OC, BO, 0.12), 'chat_outTableBorder': mix(OC, BO, 0.3),
+        'chat_outDivider': (*OC, 0x40), 'chat_outBubbleSelected': mix(BLACK, BO, 0.12),
+        'chat_outArticleDetailsLine': mix(OA, BO, 0.4), 'chat_outArticleDetailsArrow': OA,
+        'chat_outArticleCodeScrollbar': mix(OA, BO, 0.4), 'chat_outArticleCodeScrollbarBackground': mix(OA, BO, 0.15),
+        'chat_outBubbleLocationPlaceholder': (*OC, 0x1e), 'chat_outViews': O2, 'chat_outViewsSelected': O2,
+        'chat_outVenueInfoText': O2, 'chat_outVenueInfoSelectedText': O2, 'chat_outMenu': O2, 'chat_outMenuSelected': O2,
+        'chat_outPollCorrectAnswer': OC, 'chat_outPollWrongAnswer': mix(T['danger'], OC, 0.5),
+        'chat_msgIvButtonDefaultOut': (*OC, 0x26), 'chat_msgIvButtonDefaultOutPressed': (*OC, 0x40),
+        'chat_msgIvButtonDefaultOutText': OA, 'chat_msgIvButtonDefaultInlineOut': (*OC, 0x26),
+        'chat_msgIvButtonDefaultInlineOutPressed': (*OC, 0x40), 'chat_msgIvButtonDefaultInlineOutText': OA,
+        'chat_msgIvButtonPrimaryOut': OC, 'chat_msgIvButtonPrimaryOutPressed': mix(BLACK, OC, 0.08), 'chat_msgIvButtonPrimaryOutText': OCN,
+    })
     return {k: v for k, v in ov.items() if v is not None and not k.startswith('_')}
 
 
@@ -731,7 +762,7 @@ def tdesk_base(dark):
 
 def tdesk_overrides(spec, P):
     T = P; d = spec['dark']
-    out_text = T['normal'] if not d else T['header']
+    out_text = parse(spec['out_text'])[0]
     ov = {
         'windowBg': P['list'], 'windowFg': T['normal'], 'windowBgOver': P['hover'],
         'windowBgRipple': P['ripple'], 'windowFgOver': T['normal'], 'windowSubTextFg': T['muted'],
@@ -765,7 +796,7 @@ def tdesk_overrides(spec, P):
         'historyComposeButtonBgRipple': P['ripple'], 'historyPinnedBg': P['panel'],
         'historyReplyBg': P['panel'], 'historyReplyIconFg': BRAND, 'historyToDownBg': P['panel'],
         'msgInBg': P['bubble_in'], 'msgInBgSelected': P['bubble_in_sel'],
-        'msgOutBg': P['bubble_out'] if not d else mix(BLACK, P['bubble_out'], 0.14), 'msgOutBgSelected': P['bubble_out_sel'],
+        'msgOutBg': P['bubble_out'], 'msgOutBgSelected': P['bubble_out_sel'],
         'historyTextInFg': T['normal'], 'historyTextOutFg': out_text,
         'msgInDateFg': P['tertiary'], 'msgOutDateFg': P['out_time'],
         'msgInDateFgSelected': P['tertiary'], 'msgOutDateFgSelected': P['out_time'],
@@ -844,13 +875,14 @@ def tdesk_overrides(spec, P):
         'historyPeerSavedMessagesBg2': parse(spec['saved_avatar'][1])[0],
         'historyScrollBarBg': (*T['muted'], 0x55), 'historyScrollBarBgOver': (*T['muted'], 0x88),
         'historyScrollBg': (*T['muted'], 0x18), 'historyScrollBgOver': (*T['muted'], 0x28),
-        'msgFileOutBg': BRAND, 'msgFileOutBgOver': BRAND_DARK, 'msgFileOutBgSelected': BRAND_DARK,
+        'msgFileOutBg': parse(spec['out_ctl'])[0], 'msgFileOutBgOver': mix(BLACK, parse(spec['out_ctl'])[0], 0.08),
+        'msgFileOutBgSelected': mix(BLACK, parse(spec['out_ctl'])[0], 0.08),
         'msgFileThumbLinkOutFg': parse(spec['out_accent'])[0], 'msgFileThumbLinkOutFgSelected': parse(spec['out_accent'])[0],
         'callArrowFg': T['online'], 'callArrowMissedFg': T['danger'],
         'dialogsPollIconFg': T['brand'], 'dialogsPollIconFgActive': T['brand'], 'dialogsPollIconFgOver': T['brand'],
         'historyFileInIconFg': parse(spec['on_accent'])[0], 'historyFileInIconFgSelected': parse(spec['on_accent'])[0],
-        'historyFileOutIconFg': parse(spec['on_accent'])[0], 'historyFileOutIconFgSelected': parse(spec['on_accent'])[0],
-        'historyFileInRadialFg': parse(spec['on_accent'])[0], 'historyFileOutRadialFg': parse(spec['on_accent'])[0],
+        'historyFileOutIconFg': parse(spec['out_ctl_on'])[0], 'historyFileOutIconFgSelected': parse(spec['out_ctl_on'])[0],
+        'historyFileInRadialFg': parse(spec['on_accent'])[0], 'historyFileOutRadialFg': parse(spec['out_ctl_on'])[0],
         'msgOutReplyBarColor': parse(spec['out_accent'])[0], 'profileStatusFgOver': T['muted'],
         'dialogsArchiveFg': T['normal'], 'dialogsArchiveFgOver': T['normal'],
         'emojiPanCategories': P['menu'], 'emojiPanHeaderBg': (*P['menu'], 0xf2),
@@ -861,8 +893,9 @@ def tdesk_overrides(spec, P):
         'msgFileInBg': BRAND, 'msgFileInBgOver': BRAND_DARK, 'msgFileInBgSelected': BRAND_DARK,
         'msgSelectOverlay': (*BRAND, 0x30), 'msgStickerOverlay': (*BRAND, 0x30), 'overviewPhotoSelectOverlay': (*BRAND, 0x40),
         'msgDateImgBgSelected': (*BRAND_DARK, 0xb3),
-        'msgWaveformOutActive': BRAND, 'msgWaveformOutActiveSelected': BRAND_DARK,
-        'msgWaveformOutInactive': mix(BRAND, P['bubble_out'], 0.35), 'msgWaveformOutInactiveSelected': mix(BRAND, P['bubble_out'], 0.45),
+        'msgWaveformOutActive': parse(spec['out_ctl'])[0], 'msgWaveformOutActiveSelected': parse(spec['out_ctl'])[0],
+        'msgWaveformOutInactive': mix(parse(spec['out_ctl'])[0], P['bubble_out'], 0.4),
+        'msgWaveformOutInactiveSelected': mix(parse(spec['out_ctl'])[0], P['bubble_out'], 0.5),
         'msgOutMonoFg': parse(spec['out_accent'])[0], 'historySendingOutIconFg': parse(spec['out_text2'])[0],
         'msgOutServiceFgSelected': parse(spec['out_accent'])[0], 'msgOutShadowSelected': (0, 0, 0, 0x20),
         'historyCallArrowInFg': T['online'], 'dialogsSentIconFgOver': T['brand'],
@@ -990,7 +1023,9 @@ def build_ios(spec, P):
         sv0=ios_hex(spec['saved_avatar'][0]), sv1=ios_hex(spec['saved_avatar'][1]), ring0=ios_hex(spec['story_ring'][0]), ring1=ios_hex(spec['story_ring'][1]),
         inBubble=ios_hex(P['bubble_in']), inBubbleSel=ios_hex(P['bubble_in_sel']),
         out0=ios_hex(spec['out_grad'][0]), out1=ios_hex(spec['out_grad'][1]), out2=ios_hex(spec['out_grad'][2]), out3=ios_hex(spec['out_grad'][3]), outSel=ios_hex(P['bubble_out_sel']),
-        outText=ios_hex(P['normal'] if not d else P['header']), outText2=ios_hex(spec['out_text2']),
+        outText=ios_hex(spec['out_text']), outText2=ios_hex(spec['out_text2']),
+        outCtl=ios_hex(spec['out_ctl']), outCtlOn=ios_hex(spec['out_ctl_on']),
+        outCtlSoft=ios_hex(mix(parse(spec['out_ctl'])[0], P['bubble_out'], 0.4)), outFaint=ios_hex(spec['out_ctl'], 0x33),
         outAccent=ios_hex(spec['out_accent']),
         service=ios_hex(P['service']) if len(P['service']) == 4 else ios_hex(P['service'], 0x99),
         wallpaper=' '.join(c.lstrip('#').lower() for c in spec['wall4']) + ' motion',
@@ -1040,7 +1075,7 @@ for name, spec in THEMES.items():
     d = build_desktop(name, spec, P, None)
     build_ios(spec, P)
     P['wall4'] = spec['wall4']; P['out_grad'] = spec['out_grad']; P['accent'] = spec['accent']
-    for k in ('title_color', 'on_accent', 'out_accent', 'out_text2', 'saved_avatar', 'accent_dark', 'names', 'dark', 'tones'): P[k] = spec[k]
+    for k in ('title_color', 'on_accent', 'out_accent', 'out_text2', 'saved_avatar', 'accent_dark', 'names', 'dark', 'tones', 'out_text', 'out_ctl', 'out_ctl_on'): P[k] = spec[k]
     P['bg_link'] = 'https://t.me/bg/' + '~'.join(c.lstrip('#').lower() for c in spec['wall4'])
     summary[name] = dict(android=a, desktop=d, P={k: (tdesk_hex(v) if isinstance(v, tuple) else v) for k, v in P.items()})
     print(spec['title'], a, d)

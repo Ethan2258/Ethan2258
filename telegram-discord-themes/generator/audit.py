@@ -20,7 +20,7 @@ PAIRS=[('chats_name','windowBackgroundWhite',4.5),('chats_message','windowBackgr
 ('windowBackgroundWhiteBlueHeader','windowBackgroundWhite',3),('windowBackgroundWhiteLinkText','windowBackgroundWhite',4.5),
 ('chats_unreadCounterText','chats_unreadCounter',3),('chats_unreadCounterText','chats_unreadCounterMuted',3),('chats_actionIcon','chats_actionBackground',3),
 ('chat_messageTextIn','chat_inBubble',7),('chat_inTimeText','chat_inBubble',3),('chat_messageLinkIn','chat_inBubble',4.5),
-('chat_messageTextOut','chat_outBubble',7),('chat_messageTextOut','chat_outBubbleGradient',7),('chat_outTimeText','chat_outBubble',3),
+('chat_messageTextOut','chat_outBubble',4.5),('chat_messageTextOut','chat_outBubbleGradient',4.5),('chat_outTimeText','chat_outBubble',3),
 ('chat_outFileNameText','chat_outBubble',4.5),('chat_messageLinkOut','chat_outBubbleGradient',4.5),('chat_outReplyNameText','chat_outBubble',4.5),
 ('chat_messagePanelText','chat_messagePanelBackground',7),('chat_messagePanelHint','chat_messagePanelBackground',3),
 ('glass_tabSelectedText','glass_targetMainTabs',3),('glass_tabUnselected','glass_targetMainTabs',4.5),

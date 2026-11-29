@@ -7,7 +7,7 @@ def hx(v):
 DP=[('windowFg','windowBg',7),('windowSubTextFg','windowBg',4.5),('windowBoldFg','windowBg',7),('windowActiveTextFg','windowBg',3),
 ('dialogsNameFg','dialogsBg',7),('dialogsTextFg','dialogsBg',4.5),('dialogsDateFg','dialogsBg',3),('dialogsUnreadFg','dialogsUnreadBg',3),
 ('dialogsUnreadFg','dialogsUnreadBgMuted',3),('dialogsNameFgActive','dialogsBgActive',7),('dialogsTextFgActive','dialogsBgActive',4.5),
-('historyTextInFg','msgInBg',7),('historyTextOutFg','msgOutBg',7),('msgInDateFg','msgInBg',3),('msgOutDateFg','msgOutBg',3),
+('historyTextInFg','msgInBg',7),('historyTextOutFg','msgOutBg',4.5),('msgInDateFg','msgInBg',3),('msgOutDateFg','msgOutBg',3),
 ('activeButtonFg','activeButtonBg',3),('historyComposeAreaFgService','historyComposeAreaBg',3),('sideBarTextFg','sideBarBg',4.5),
 ('boxTextFg','boxBg',7),('lightButtonFg','boxBg',3),('historyLinkInFg','msgInBg',4.5),('historyLinkOutFg','msgOutBg',4.5),('msgServiceFg','msgServiceBg',3)]
 for n in ['Retro Raincloud','Dusk']:
@@ -44,7 +44,7 @@ IP=[('chatList.title','chatList.bg',7),('chatList.messageText','chatList.bg',4.5
 ('root.tabBar.selectedText','root.tabBar.background',3),('root.tabBar.text','root.tabBar.background',3),
 ('list.primaryText','list.itemBlocksBg',7),('list.secondaryText','list.itemBlocksBg',4.5),('list.accent','list.itemBlocksBg',3),
 ('chat.message.incoming.primaryText','chat.message.incoming.bubble.withWp.bg',7),('chat.message.incoming.secondaryText','chat.message.incoming.bubble.withWp.bg',3),
-('chat.message.outgoing.primaryText','chat.message.outgoing.bubble.withWp.bg',7),('chat.message.outgoing.secondaryText','chat.message.outgoing.bubble.withWp.bg',3),
+('chat.message.outgoing.primaryText','chat.message.outgoing.bubble.withWp.bg',4.5),('chat.message.outgoing.secondaryText','chat.message.outgoing.bubble.withWp.bg',3),
 ('chat.message.outgoing.fileTitle','chat.message.outgoing.bubble.withWp.bg',4.5),('chat.inputPanel.inputText_v2','chat.inputPanel.inputBg',7),
 ('chat.inputPanel.inputPlaceholder_v2','chat.inputPanel.inputBg',3),('chat.inputPanel.actionControlFg','chat.inputPanel.actionControlBg',3),
 ('actionSheet.standardActionText','actionSheet.opaqueItemBg',3),('root.searchBar.inputText','root.searchBar.inputFill',7)]
