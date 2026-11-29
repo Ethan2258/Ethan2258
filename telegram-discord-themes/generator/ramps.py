@@ -137,7 +137,7 @@ class Snapper:
 
 # keys whose colours must not be snapped (identity colours, dedicated dark UIs, gradients, charts)
 PROTECT = re.compile(
-    r'^(avatar_|code_|statistic|premium|voipgroup_|color_|gift|stories_circle_live|stories_circle_closeFriends|calls_|'
+    r'^(avatar_|code_|statistic|premium|voipgroup_|color_|gift|stories_circle|calls_|'
     r'wallet_|key_chat_wallpaper|chat_wallpaper|chat_outBubble$|chat_outBubbleGradient\d?$|chat_outBubbleGradientAnimated|'
     r'historyPeer|settingsIconBg|mediaview|call[A-Z]|groupCall|credits|premiumButton|premiumIcon|statisticsChart|'
     r'youtube|stickerPan|walletTitle|walletTop|walletBalance|photoEditor|songCover|outdat|paymentsTip|currency|rank|'

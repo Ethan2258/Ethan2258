@@ -91,6 +91,8 @@ THEMES = {
                       bubble_in_sel='#eaeef5', hover='#e3e8f1', ripple='#d5dbe7', muted_badge='#8a93a6'),
         tertiary='#6e7689', selection='#d5e4f8',
         story_ring=['#3a7ba1', '#7f7eb9'],          # Retro Raincloud's own gradient stops
+        # Premium gradient (Premium badge/star, Premium buttons and pages): steel teal -> sky -> lavender
+        premium=['#3a8fa8', '#2f7bd9', '#4d72d4', '#6563c4', '#7f6fc0'],
         # wallpaper points (c1 bottom-right, c2 lower-left, c3 top-left, c4 upper-right): strongest blue
         # top-left like Discord's 5.64% stop, lavender band, lighter blue/lavender for movement
         wall_light=['#b8cfdd', '#c3c8e0', '#a0c0d2', '#cad0e6'],
@@ -126,6 +128,7 @@ THEMES = {
                       hover='#24222f', ripple='#2c2a3a', search='#2b2939'),
         wall_top='#2e2343', wall_bottom='#35476d', tertiary='#8d8fa5', selection='#2e3263',
         story_ring=['#b48fc4', '#9db4ec'],          # Dusk's purple -> periwinkle, lifted for dark surfaces
+        premium=['#4f94e8', '#6f7cf5', '#7d6ff0', '#8e63dc', '#9f63cc'],
         tones=dict(gallery='#8f99f7', file='#6fa8d6', location='#6cbfa8', contact='#d9a77e',
                    poll='#a898e0', audio='#e08aa8'),
         tint_h=255, tint_s=0.14,
@@ -549,6 +552,10 @@ def android_overrides(spec, P):
         ov['avatar_nameInMessage' + col] = nm[col]          # group sender names + folder tags
         ov['avatar_background' + col] = top
         ov['avatar_background2' + col] = bot
+    pg = [parse(c_)[0] for c_ in spec['premium']]
+    ov.update({**{f'premiumGradient{i}': pg[i] for i in range(5)},
+               **{f'premiumGradientBackground{i}': pg[i] for i in range(1, 5)},
+               'premiumGradientBottomSheet1': pg[1], 'premiumGradientBottomSheet2': pg[2], 'premiumGradientBottomSheet3': pg[4]})
     ov.update({
         # emoji status / verified badge next to names (chat header and lists)
         'profile_verifiedBackground': A, 'profile_verifiedCheck': ON,
@@ -879,6 +886,8 @@ def tdesk_overrides(spec, P):
         'msgFileOutBgSelected': mix(BLACK, parse(spec['out_ctl'])[0], 0.08),
         'msgFileThumbLinkOutFg': parse(spec['out_accent'])[0], 'msgFileThumbLinkOutFgSelected': parse(spec['out_accent'])[0],
         'callArrowFg': T['online'], 'callArrowMissedFg': T['danger'],
+        'premiumButtonBg1': parse(spec['premium'][1])[0], 'premiumButtonBg2': parse(spec['premium'][2])[0],
+        'premiumButtonBg3': parse(spec['premium'][3])[0], 'premiumButtonFg': WHITE,
         'dialogsPollIconFg': T['brand'], 'dialogsPollIconFgActive': T['brand'], 'dialogsPollIconFgOver': T['brand'],
         'historyFileInIconFg': parse(spec['on_accent'])[0], 'historyFileInIconFgSelected': parse(spec['on_accent'])[0],
         'historyFileOutIconFg': parse(spec['out_ctl_on'])[0], 'historyFileOutIconFgSelected': parse(spec['out_ctl_on'])[0],
