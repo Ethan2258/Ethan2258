@@ -10,8 +10,8 @@ intro:
   dot: 4c5262
 passcode:
   bg:
-    top: b8cfdd
-    bottom: a0c0d2
+    top: bfcdd7
+    bottom: aec0cc
   button: f6f8fc
 root:
   statusBar: black
@@ -195,7 +195,7 @@ chatList:
     top: 8a93a6
     bottom: 8a93a6
 chat:
-  defaultWallpaper: b8cfdd c3c8e0 a0c0d2 cad0e6 motion
+  defaultWallpaper: bfcdd7 c9cadc aec0cc cfd2e1 motion
   animateMessageColors: true
   message:
     incoming:
@@ -262,61 +262,61 @@ chat:
     outgoing:
       bubble:
         withWp:
-          bg: 476e85
-          gradientBg: 626198
+          bg: d6e1ec
+          gradientBg: dfdeee
           bgList:
-            0: 476e85
-            1: 626198
-            2: 44687e
-            3: 616090
-          highlightedBg: 525984
-          stroke: 5b6273
-          reactionInactiveBg: 33ffffff
-          reactionInactiveFg: e8f0ff
-          reactionActiveBg: ffffff
-          reactionActiveFg: 525984
+            0: d6e1ec
+            1: dfdeee
+            2: d5e5e6
+            3: d9dff0
+          highlightedBg: c5ccda
+          stroke: dde2ec
+          reactionInactiveBg: 33606aa9
+          reactionInactiveFg: 3f4b84
+          reactionActiveBg: 606aa9
+          reactionActiveFg: ffffff
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
         withoutWp:
-          bg: 476e85
-          gradientBg: 626198
+          bg: d6e1ec
+          gradientBg: dfdeee
           bgList:
-            0: 476e85
-            1: 626198
-            2: 44687e
-            3: 616090
-          highlightedBg: 525984
-          stroke: 5b6273
-          reactionInactiveBg: 33ffffff
-          reactionInactiveFg: e8f0ff
-          reactionActiveBg: ffffff
-          reactionActiveFg: 525984
+            0: d6e1ec
+            1: dfdeee
+            2: d5e5e6
+            3: d9dff0
+          highlightedBg: c5ccda
+          stroke: dde2ec
+          reactionInactiveBg: 33606aa9
+          reactionInactiveFg: 3f4b84
+          reactionActiveBg: 606aa9
+          reactionActiveFg: ffffff
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
-      primaryText: ffffff
-      secondaryText: dde2ec
-      linkText: e8f0ff
-      linkHighlight: 33ffffff
+      primaryText: 1e2128
+      secondaryText: 5b6273
+      linkText: 3f4b84
+      linkHighlight: 33606aa9
       scam: cc4b50
       textHighlight: e3a23b
-      accentText: e8f0ff
-      accentControl: e8f0ff
-      accentControlDisabled: dde2ec
-      mediaActiveControl: ffffff
-      mediaInactiveControl: a8b0c1
-      mediaControlInnerBg: 5b6273
-      pendingActivity: dde2ec
-      fileTitle: e8f0ff
-      fileDescription: dde2ec
-      fileDuration: dde2ec
+      accentText: 3f4b84
+      accentControl: 3f4b84
+      accentControlDisabled: 5b6273
+      mediaActiveControl: 606aa9
+      mediaInactiveControl: adb1cd
+      mediaControlInnerBg: dde2ec
+      pendingActivity: 5b6273
+      fileTitle: 3f4b84
+      fileDescription: 5b6273
+      fileDuration: 5b6273
       mediaPlaceholder: e3e8f1
       polls:
-        radioButton: dde2ec
-        radioProgress: ffffff
-        highlight: 33ffffff
+        radioButton: 5b6273
+        radioProgress: 606aa9
+        highlight: 33606aa9
         separator: d5dbe7
-        bar: ffffff
-        barIconForeground: 525984
+        bar: 606aa9
+        barIconForeground: ffffff
         barPositive: 3f8f62
         barNegative: cc4b50
       actionButtonsBg:
@@ -328,8 +328,8 @@ chat:
       actionButtonsText:
         withWp: ffffff
         withoutWp: ffffff
-      textSelection: 33ffffff
-      textSelectionKnob: ffffff
+      textSelection: 33606aa9
+      textSelectionKnob: 606aa9
     freeform:
       withWp:
         bg: ffffff
@@ -355,7 +355,7 @@ chat:
         reactionActiveMediaPlaceholder: 19000000
     infoPrimaryText: 1e2128
     infoLinkText: 4c5591
-    outgoingCheck: e8f0ff
+    outgoingCheck: 3f4b84
     mediaDateAndStatusBg: 7f000000
     mediaDateAndStatusText: ffffff
     shareButtonBg:

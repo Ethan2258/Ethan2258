@@ -96,17 +96,18 @@ THEMES = {
         premium=['#5a8a9a', '#6a82b8', '#606aa9', '#7468a3', '#86729e'],
         # wallpaper points (c1 bottom-right, c2 lower-left, c3 top-left, c4 upper-right): strongest blue
         # top-left like Discord's 5.64% stop, lavender band, lighter blue/lavender for movement
-        wall_light=['#b8cfdd', '#c3c8e0', '#a0c0d2', '#cad0e6'],
+        wall_light=['#bfcdd7', '#c9cadc', '#aec0cc', '#cfd2e1'],
         tones=dict(gallery='#606aa9', file='#5a849c', location='#5a8a7c', contact='#a17d63',
                    poll='#8580ac', audio='#a8768b'),
-        out_text='#ffffff', out_text2='#dbe5f2', out_accent='#e8f0ff', bubble_in='#ffffff',
-        out_ctl='#ffffff', out_ctl_on='#2f5f8c',     # controls inside the saturated outgoing bubbles
+        out_text='#1e2128', out_text2='#4f5a70', out_accent='#3f4b84', bubble_in='#ffffff',
+        out_ctl='#606aa9', out_ctl_on='#ffffff',     # controls inside the pastel outgoing bubbles
         service=(42, 60, 98, 0xb3),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
         wall_ff_op=0.58,
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
         # outgoing bubbles = Retro Raincloud's own gradient (steel blue <-> lavender), deep enough for white text
-        out_grad=['#476e85', '#626198', '#44687e', '#616090'],   # misty steel <-> grey lavender
+        # Morandi pastels: dusty blue / dusty lavender / grey aqua / dusty periwinkle (dark text)
+        out_grad=['#d6e1ec', '#dfdeee', '#d5e5e6', '#d9dff0'],   # lighter than the wallpaper, darker than incoming white
         names=dict(Red='#a8606f', Orange='#a57455', Violet='#7469a6', Green='#4f8576',
                    Cyan='#4f8199', Blue='#5d68a1', Pink='#9e6488', Yellow='#94804c'),
     ),
@@ -120,29 +121,29 @@ THEMES = {
         wall_op=0.8,      # bg-overlay-chat
         list_op=0.8,      # bg-overlay-2 / chat
         text=dict(header='#f7f8fb', normal='#e6e7ee', muted='#a8aabd',
-                  interactive='#c4c6d4', link='#a3b0ff', brand='#aab3ff',
-                  online='#3dbf74', danger='#f2555a'),
+                  interactive='#c4c6d4', link='#aab1e0', brand='#b3b8e0',
+                  online='#6bb38c', danger='#e0707a'),
         # surfaces: dusk purple-navy instead of neutral grey/black; search fields sit one step lighter
         surfaces=dict(list='#1c1a26', raised='#282636', sunken='#15141d', step='#24222f',
                       divider='#2e2c3d', bubble_in='#211f2c', bubble_in_sel='#2c2a3a',
                       panel='#232130', menu='#282636', muted_badge='#77758e',
                       hover='#24222f', ripple='#2c2a3a', search='#2b2939'),
-        wall_top='#2e2343', wall_bottom='#35476d', tertiary='#8d8fa5', selection='#2e3263',
-        story_ring=['#b48fc4', '#9db4ec'],          # Dusk's purple -> periwinkle, lifted for dark surfaces
-        premium=['#4f94e8', '#6f7cf5', '#7d6ff0', '#8e63dc', '#9f63cc'],
-        tones=dict(gallery='#8f99f7', file='#6fa8d6', location='#6cbfa8', contact='#d9a77e',
-                   poll='#a898e0', audio='#e08aa8'),
+        wall_top='#2d2839', wall_bottom='#323c53', tertiary='#8d8fa5', selection='#2e3150',
+        story_ring=['#a493b3', '#95a3c6'],          # Dusk's purple -> periwinkle, greyed
+        premium=['#6f8fb0', '#7c82b8', '#857cb0', '#8f78a8', '#9a78a0'],
+        tones=dict(gallery='#9aa0d0', file='#8fb0c8', location='#8fbfae', contact='#cfae94',
+                   poll='#aaa2d0', audio='#cf9fb2'),
         tint_h=255, tint_s=0.14,
-        accent='#6f7cf5', accent_dark='#5c68e0', on_accent='#ffffff',
-        title_color='#c2c8ff', saved_avatar=['#8f99f7', '#5b67d8'],
-        out_text='#ffffff', out_text2='#d3d8f2', out_accent='#e3e6ff', bubble_in=None,
-        out_ctl='#ffffff', out_ctl_on='#4a3f8c',
+        accent='#7c82b8', accent_dark='#6a70a6', on_accent='#ffffff',
+        title_color='#c8ccec', saved_avatar=['#9aa0d0', '#666ca0'],
+        out_text='#ffffff', out_text2='#cfd2e4', out_accent='#dfe1f2', bubble_in=None,
+        out_ctl='#ffffff', out_ctl_on='#4b4664',
         service=(34, 30, 52, 0xb3),
         # gradient colours at Discord's 0.6-0.7 black overlay
         wall_ff_op=0.62,
-        out_grad=['#5b4895', '#3d5ba6', '#6a4b9c', '#3a55a0'],   # Dusk: purple <-> blue, vivid
-        names=dict(Red='#f08da0', Orange='#eaae84', Violet='#b49ef2', Green='#80d2ba',
-                   Cyan='#80c4e2', Blue='#9caaf2', Pink='#e69cd4', Yellow='#e6cb7e'),
+        out_grad=['#4e4668', '#3e4a66', '#544b6e', '#3b4862'],   # Morandi dusk: grey plum <-> slate blue
+        names=dict(Red='#d89aa6', Orange='#d6ae90', Violet='#b2a7d6', Green='#94c2b3',
+                   Cyan='#94bcd0', Blue='#a7afd6', Pink='#d0a2c2', Yellow='#d0be90'),
     ),
 }
 AVATAR_TONES = dict(Red='#d06478', Orange='#d58a55', Violet='#8a6fd2', Green='#47a08a',
