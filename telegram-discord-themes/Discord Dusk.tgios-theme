@@ -262,15 +262,15 @@ chat:
     outgoing:
       bubble:
         withWp:
-          bg: 4e4668
-          gradientBg: 3e4a66
+          bg: 4a5079
+          gradientBg: 41476f
           bgList:
-            0: 4e4668
-            1: 3e4a66
-            2: 544b6e
-            3: 3b4862
+            0: 4a5079
+            1: 41476f
+            2: 4d537d
+            3: 3e446a
           highlightedBg: 5f5d78
-          stroke: 4a4860
+          stroke: 5f5d78
           reactionInactiveBg: 33ffffff
           reactionInactiveFg: dfe1f2
           reactionActiveBg: ffffff
@@ -278,15 +278,15 @@ chat:
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
         withoutWp:
-          bg: 4e4668
-          gradientBg: 3e4a66
+          bg: 4a5079
+          gradientBg: 41476f
           bgList:
-            0: 4e4668
-            1: 3e4a66
-            2: 544b6e
-            3: 3b4862
+            0: 4a5079
+            1: 41476f
+            2: 4d537d
+            3: 3e446a
           highlightedBg: 5f5d78
-          stroke: 4a4860
+          stroke: 5f5d78
           reactionInactiveBg: 33ffffff
           reactionInactiveFg: dfe1f2
           reactionActiveBg: ffffff
@@ -294,24 +294,24 @@ chat:
           reactionInactiveMediaPlaceholder: 19000000
           reactionActiveMediaPlaceholder: 19000000
       primaryText: ffffff
-      secondaryText: c4c6d4
+      secondaryText: c8ccec
       linkText: dfe1f2
       linkHighlight: 33ffffff
       scam: e0707a
       textHighlight: f0b85c
       accentText: dfe1f2
       accentControl: dfe1f2
-      accentControlDisabled: c4c6d4
+      accentControlDisabled: c8ccec
       mediaActiveControl: ffffff
       mediaInactiveControl: 8d8fa5
-      mediaControlInnerBg: 4a4860
-      pendingActivity: c4c6d4
+      mediaControlInnerBg: 5f5d78
+      pendingActivity: c8ccec
       fileTitle: dfe1f2
-      fileDescription: c4c6d4
-      fileDuration: c4c6d4
+      fileDescription: c8ccec
+      fileDuration: c8ccec
       mediaPlaceholder: 15141d
       polls:
-        radioButton: c4c6d4
+        radioButton: c8ccec
         radioProgress: ffffff
         highlight: 33ffffff
         separator: 2c2a3a

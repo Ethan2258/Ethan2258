@@ -99,7 +99,7 @@ THEMES = {
         wall_light=['#bfcdd7', '#c9cadc', '#aec0cc', '#cfd2e1'],
         tones=dict(gallery='#606aa9', file='#5a849c', location='#5a8a7c', contact='#a17d63',
                    poll='#8580ac', audio='#a8768b'),
-        out_text='#1e2128', out_text2='#4f5a70', out_accent='#3f4b84', bubble_in='#ffffff',
+        out_text='#1e2128', out_text2='#525c7a', out_accent='#3f4b84', bubble_in='#ffffff',
         out_ctl='#606aa9', out_ctl_on='#ffffff',     # controls inside the pastel outgoing bubbles
         service=(42, 60, 98, 0xb3),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
@@ -107,7 +107,8 @@ THEMES = {
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
         # outgoing bubbles = Retro Raincloud's own gradient (steel blue <-> lavender), deep enough for white text
         # Morandi pastels: dusty blue / dusty lavender / grey aqua / dusty periwinkle (dark text)
-        out_grad=['#d6e1ec', '#dfdeee', '#d5e5e6', '#d9dff0'],   # lighter than the wallpaper, darker than incoming white
+        # mist blue-violet: one hue family around the accent, so the gradient stays clean (no muddy hue mixing)
+        out_grad=['#e0e4f7', '#d5dbf2', '#dde2f6', '#d2d9f0'],
         names=dict(Red='#a8606f', Orange='#a57455', Violet='#7469a6', Green='#4f8576',
                    Cyan='#4f8199', Blue='#5d68a1', Pink='#9e6488', Yellow='#94804c'),
     ),
@@ -136,12 +137,12 @@ THEMES = {
         tint_h=255, tint_s=0.14,
         accent='#7c82b8', accent_dark='#6a70a6', on_accent='#ffffff',
         title_color='#c8ccec', saved_avatar=['#9aa0d0', '#666ca0'],
-        out_text='#ffffff', out_text2='#cfd2e4', out_accent='#dfe1f2', bubble_in=None,
+        out_text='#ffffff', out_text2='#cdd0e6', out_accent='#dfe1f2', bubble_in=None,
         out_ctl='#ffffff', out_ctl_on='#4b4664',
         service=(34, 30, 52, 0xb3),
         # gradient colours at Discord's 0.6-0.7 black overlay
         wall_ff_op=0.62,
-        out_grad=['#4e4668', '#3e4a66', '#544b6e', '#3b4862'],   # Morandi dusk: grey plum <-> slate blue
+        out_grad=['#4a5079', '#41476f', '#4d537d', '#3e446a'],   # mist blue-violet, the accent's family
         names=dict(Red='#d89aa6', Orange='#d6ae90', Violet='#b2a7d6', Green='#94c2b3',
                    Cyan='#94bcd0', Blue='#a7afd6', Pink='#d0a2c2', Yellow='#d0be90'),
     ),
