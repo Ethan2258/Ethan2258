@@ -80,23 +80,23 @@ THEMES = {
         wall_op=0.7,      # bg-overlay-home (the big app background)
         list_op=0.85,     # Discord light overlay steps: 0.8 gaps/search, 0.85 surface, 0.95 floating
         text=dict(header='#07080a', normal='#1e2128', muted='#4c5262',
-                  interactive='#3a3f4b', link='#1f62b8', brand='#1f62b8',
+                  interactive='#3a3f4b', link='#3457b4', brand='#3457b4',
                   online='#24934f', danger='#e5484d'),
         tint_h=222, tint_s=0.22,
         # accent: a clean mist blue leaning to Discord's own Retro Raincloud primary (#3a7ca1), no violet cast
-        accent='#2f7bd9', accent_dark='#2567bd', on_accent='#ffffff',
-        title_color='#1a4f96', saved_avatar=['#6fa8ee', '#2f6fcc'],
+        accent='#4e73d0', accent_dark='#3f62bb', on_accent='#ffffff',
+        title_color='#2a4592', saved_avatar=['#7f99e8', '#4664c6'],
         surfaces=dict(list='#eaeef5', raised='#f6f8fc', panel='#f6f8fc', menu='#f6f8fc', sunken='#dde2ec',
                       step='#e3e8f1', search='#e3e8f1', divider='#d5dbe7', bubble_in='#ffffff',
                       bubble_in_sel='#eaeef5', hover='#e3e8f1', ripple='#d5dbe7', muted_badge='#8a93a6'),
-        tertiary='#6e7689', selection='#d5e4f8',
+        tertiary='#6e7689', selection='#d8e0f6',
         story_ring=['#3a7ba1', '#7f7eb9'],          # Retro Raincloud's own gradient stops
         # Premium gradient (Premium badge/star, Premium buttons and pages): steel teal -> sky -> lavender
-        premium=['#3a8fa8', '#2f7bd9', '#4d72d4', '#6563c4', '#7f6fc0'],
+        premium=['#3a8fa8', '#4583d6', '#4e73d0', '#6563c4', '#7f6fc0'],
         # wallpaper points (c1 bottom-right, c2 lower-left, c3 top-left, c4 upper-right): strongest blue
         # top-left like Discord's 5.64% stop, lavender band, lighter blue/lavender for movement
         wall_light=['#b8cfdd', '#c3c8e0', '#a0c0d2', '#cad0e6'],
-        tones=dict(gallery='#2f7bd9', file='#3f8fb0', location='#46927f', contact='#b07d55',
+        tones=dict(gallery='#4e73d0', file='#3f8fb0', location='#46927f', contact='#b07d55',
                    poll='#8d7cc4', audio='#c46b8e'),
         out_text='#ffffff', out_text2='#dbe5f2', out_accent='#e8f0ff', bubble_in='#ffffff',
         out_ctl='#ffffff', out_ctl_on='#2f5f8c',     # controls inside the saturated outgoing bubbles
@@ -478,7 +478,7 @@ def android_overrides(spec, P):
         'inappPlayerTitle': T['normal'], 'inappPlayerPerformer': T['muted'],
         'inappPlayerClose': T['interactive'],
         'returnToCallBackground': BRAND, 'undo_background': parse('#2a2e37' if not d else '#353347')[0],
-        'undo_cancelColor': parse('#9cc3f5' if not d else '#aab3ff')[0], 'undo_infoColor': WHITE,
+        'undo_cancelColor': parse('#a9bdf2' if not d else '#aab3ff')[0], 'undo_infoColor': WHITE,
         'location_sendLocationBackground': BRAND, 'location_sendLiveLocationBackground': T['danger'],
         'sharedMedia_linkPlaceholder': P['sunken'], 'sharedMedia_linkPlaceholderText': T['muted'],
         'stickers_menu': T['muted'], 'stickers_menuSelector': P['sel_overlay'],
