@@ -345,13 +345,13 @@ def settings(P):
     d.text((62, 778), '同时删除对方的记录', fill=c(P['normal']), font=f(19))
     d.rounded_rectangle((16, 830, W - 16, 884), 12, fill=(42, 46, 55) if not P['dark'] else (53, 51, 71))
     d.text((34, 845), '消息已删除', fill=(255, 255, 255), font=f(19))
-    d.text((W - 80, 845), '撤销', fill=c('#a9c6ee' if not P['dark'] else '#b4bdf0'), font=f(19))
+    d.text((W - 80, 845), '撤销', fill=c('#9cc3f5' if not P['dark'] else '#aab3ff'), font=f(19))
     # attach sheet
     d.rounded_rectangle((0, 910, W, H + 30), 24, fill=c(P['raised']))
     for j, (lab, tk) in enumerate([('相册', 'gallery'), ('文件', 'file'), ('位置', 'location'), ('联系人', 'contact'), ('投票', 'poll'), ('音乐', 'audio')]):
         cx = 50 + j * 88
         d.ellipse((cx - 28, 950, cx + 28, 1006), fill=c(tones[tk]))
-        d.rounded_rectangle((cx - 9, 969, cx + 9, 987), 4, outline=(255, 255, 255) if not P['dark'] else c(P['on_accent']), width=3)
+        d.rounded_rectangle((cx - 9, 969, cx + 9, 987), 4, outline=(255, 255, 255) if not P['dark'] else (20, 19, 28), width=3)
         d.text((cx - d.textlength(lab, font=f(16)) / 2, 1016), lab, fill=c(P['muted']), font=f(16))
     d.rounded_rectangle((W / 2 - 30, 922, W / 2 + 30, 928), 3, fill=c(P['divider']))
     return im

@@ -141,4 +141,4 @@ PROTECT = re.compile(
     r'wallet_|key_chat_wallpaper|chat_wallpaper|chat_outBubble$|chat_outBubbleGradient\d?$|chat_outBubbleGradientAnimated|'
     r'historyPeer|settingsIconBg|mediaview|call[A-Z]|groupCall|credits|premiumButton|premiumIcon|statisticsChart|'
     r'youtube|stickerPan|walletTitle|walletTop|walletBalance|photoEditor|songCover|outdat|paymentsTip|currency|rank|'
-    r'msgFile\dBg\w*|passport|returnToCall|chat_attach\w*Background$|chat_attachContactText)')
+    r'msgFile\dBg\w*|passport|returnToCall|chat_serviceBackground|msgServiceBg|historyComposeAreaBg_never|chat_attach\w*Background$|chat_attachContactText)')

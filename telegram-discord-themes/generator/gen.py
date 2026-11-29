@@ -80,24 +80,24 @@ THEMES = {
         wall_op=0.7,      # bg-overlay-home (the big app background)
         list_op=0.85,     # Discord light overlay steps: 0.8 gaps/search, 0.85 surface, 0.95 floating
         text=dict(header='#07080a', normal='#1e2128', muted='#4c5262',
-                  interactive='#3a3f4b', link='#33609e', brand='#33609e',
+                  interactive='#3a3f4b', link='#1f62b8', brand='#1f62b8',
                   online='#24934f', danger='#e5484d'),
         tint_h=222, tint_s=0.22,
         # accent: a clean mist blue leaning to Discord's own Retro Raincloud primary (#3a7ca1), no violet cast
-        accent='#4f7fc4', accent_dark='#406cad', on_accent='#ffffff',
-        title_color='#2b4d80', saved_avatar=['#80a6dc', '#4a73b4'],
+        accent='#2f7bd9', accent_dark='#2567bd', on_accent='#ffffff',
+        title_color='#1a4f96', saved_avatar=['#6fa8ee', '#2f6fcc'],
         surfaces=dict(list='#eaeef5', raised='#f6f8fc', panel='#f6f8fc', menu='#f6f8fc', sunken='#dde2ec',
                       step='#e3e8f1', search='#e3e8f1', divider='#d5dbe7', bubble_in='#ffffff',
                       bubble_in_sel='#eaeef5', hover='#e3e8f1', ripple='#d5dbe7', muted_badge='#8a93a6'),
-        tertiary='#6e7689', selection='#d6e3f5',
+        tertiary='#6e7689', selection='#d5e4f8',
         story_ring=['#3a7ba1', '#7f7eb9'],          # Retro Raincloud's own gradient stops
         # wallpaper points (c1 bottom-right, c2 lower-left, c3 top-left, c4 upper-right): strongest blue
         # top-left like Discord's 5.64% stop, lavender band, lighter blue/lavender for movement
         wall_light=['#b8cfdd', '#c3c8e0', '#a0c0d2', '#cad0e6'],
-        tones=dict(gallery='#4f7fc4', file='#3f8fb0', location='#46927f', contact='#b07d55',
+        tones=dict(gallery='#2f7bd9', file='#3f8fb0', location='#46927f', contact='#b07d55',
                    poll='#8d7cc4', audio='#c46b8e'),
-        out_text2='#56627e', out_accent='#2c5590', bubble_in='#ffffff',
-        service=(52, 70, 108, 0xa6),
+        out_text2='#56627e', out_accent='#1b56a3', bubble_in='#ffffff',
+        service=(42, 60, 98, 0xb3),
         # Telegram 4-colour animated wallpaper: gradient colours at Discord's 0.5-0.7 white overlay
         wall_ff_op=0.58,
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
@@ -115,21 +115,21 @@ THEMES = {
         wall_op=0.8,      # bg-overlay-chat
         list_op=0.8,      # bg-overlay-2 / chat
         text=dict(header='#f7f8fb', normal='#e6e7ee', muted='#a8aabd',
-                  interactive='#c4c6d4', link='#a8b4ff', brand='#b4bdf0',
+                  interactive='#c4c6d4', link='#a3b0ff', brand='#aab3ff',
                   online='#3dbf74', danger='#f2555a'),
         # surfaces: dusk purple-navy instead of neutral grey/black; search fields sit one step lighter
         surfaces=dict(list='#1c1a26', raised='#282636', sunken='#15141d', step='#24222f',
                       divider='#2e2c3d', bubble_in='#211f2c', bubble_in_sel='#2c2a3a',
                       panel='#232130', menu='#282636', muted_badge='#77758e',
                       hover='#24222f', ripple='#2c2a3a', search='#2b2939'),
-        wall_top='#2e2343', wall_bottom='#35476d', tertiary='#8d8fa5', selection='#2f3456',
+        wall_top='#2e2343', wall_bottom='#35476d', tertiary='#8d8fa5', selection='#2e3263',
         story_ring=['#b48fc4', '#9db4ec'],          # Dusk's purple -> periwinkle, lifted for dark surfaces
-        tones=dict(gallery='#8b97e0', file='#6fa8d6', location='#6cbfa8', contact='#d9a77e',
+        tones=dict(gallery='#8f99f7', file='#6fa8d6', location='#6cbfa8', contact='#d9a77e',
                    poll='#a898e0', audio='#e08aa8'),
         tint_h=255, tint_s=0.14,
-        accent='#8b97e0', accent_dark='#7482cc', on_accent='#14131c',
-        title_color='#c3cbf5', saved_avatar=['#8a96dc', '#5f6bb5'],
-        out_text2='#bfc3e0', out_accent='#c9d0ff', bubble_in=None,
+        accent='#6f7cf5', accent_dark='#5c68e0', on_accent='#ffffff',
+        title_color='#c2c8ff', saved_avatar=['#8f99f7', '#5b67d8'],
+        out_text2='#bfc3e0', out_accent='#d0d5ff', bubble_in=None,
         service=(34, 30, 52, 0xb3),
         # gradient colours at Discord's 0.6-0.7 black overlay
         wall_ff_op=0.62,
@@ -472,7 +472,7 @@ def android_overrides(spec, P):
         'inappPlayerTitle': T['normal'], 'inappPlayerPerformer': T['muted'],
         'inappPlayerClose': T['interactive'],
         'returnToCallBackground': BRAND, 'undo_background': parse('#2a2e37' if not d else '#353347')[0],
-        'undo_cancelColor': parse('#a9c6ee' if not d else '#b4bdf0')[0], 'undo_infoColor': WHITE,
+        'undo_cancelColor': parse('#9cc3f5' if not d else '#aab3ff')[0], 'undo_infoColor': WHITE,
         'location_sendLocationBackground': BRAND, 'location_sendLiveLocationBackground': T['danger'],
         'sharedMedia_linkPlaceholder': P['sunken'], 'sharedMedia_linkPlaceholderText': T['muted'],
         'stickers_menu': T['muted'], 'stickers_menuSelector': P['sel_overlay'],
@@ -606,7 +606,7 @@ def android_overrides(spec, P):
         'chat_attachGalleryBackground': tn['gallery'], 'chat_attachPhotoBackground': tn['gallery'],
         'chat_attachAudioBackground': tn['audio'], 'chat_attachLocationBackground': tn['location'],
         'chat_attachContactBackground': tn['contact'], 'chat_attachPollBackground': tn['poll'],
-        'chat_attachIcon': WHITE if not d else ON, 'chat_attachContactText': tn['contact'],
+        'chat_attachIcon': WHITE if not d else parse('#14131c')[0], 'chat_attachContactText': tn['contact'],
         'chat_attachCheckBoxBackground': A, 'chat_attachCheckBoxCheck': ON,
         'chat_attachPermissionMark': T['danger'], 'chat_attachPermissionImage': T['muted'],
         'chat_attachPermissionText': T['muted'], 'chat_attachEmptyImage': T['muted'],
@@ -1007,7 +1007,8 @@ def build_ios(spec, P):
             continue
         stack = stack[:len(m.group(1)) // 2] + [m.group(2)]
         kpath, v = '.'.join(stack), m.group(3)
-        if re.search(r'(^chart\.|defaultWallpaper|bgList|outgoing\.bubble\.with\w+\.(bg|gradientBg)$|passcode)', kpath):
+        if re.search(r'(^chart\.|defaultWallpaper|bgList|outgoing\.bubble\.with\w+\.(bg|gradientBg)$|passcode|'
+                     r'serviceMessage|actionButtonsBg|shareButtonBg|stickerPlaceholder)', kpath):
             continue
         if re.fullmatch(r'[0-9a-f]{6}', v):
             raw_lines[i] = l[: l.rfind(v)] + '%02x%02x%02x' % snapper.snap(parse('#' + v)[0])
