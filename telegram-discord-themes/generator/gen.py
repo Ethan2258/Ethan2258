@@ -123,7 +123,7 @@ THEMES = {
         list_op=0.8,      # bg-overlay-2 / chat
         text=dict(header='#f7f8fb', normal='#e6e7ee', muted='#a8aabd',
                   interactive='#c4c6d4', link='#aab1e0', brand='#b3b8e0',
-                  online='#6bb38c', danger='#e0707a'),
+                  online='#6bb38c', danger='#de716a'),
         # surfaces: dusk purple-navy instead of neutral grey/black; search fields sit one step lighter
         surfaces=dict(list='#1c1a26', raised='#282636', sunken='#15141d', step='#24222f',
                       divider='#2e2c3d', bubble_in='#211f2c', bubble_in_sel='#2c2a3a',
@@ -672,7 +672,152 @@ def android_overrides(spec, P):
         'chat_msgIvButtonDefaultInlineOutPressed': (*OC, 0x40), 'chat_msgIvButtonDefaultInlineOutText': OA,
         'chat_msgIvButtonPrimaryOut': OC, 'chat_msgIvButtonPrimaryOutPressed': mix(BLACK, OC, 0.08), 'chat_msgIvButtonPrimaryOutText': OCN,
     })
+    ov.update(android_dark_ui(spec))
+    ov.update(android_identity(spec, P))
     return {k: v for k, v in ov.items() if v is not None and not k.startswith('_')}
+
+
+# ---------------------------------------------------------------- always-dark screens
+# Telegram draws the photo/video viewer dialogs, voice chats, call windows and the desktop media viewer
+# dark in every theme, from their own key families (voipgroup_*, mediaview*, call*, groupCall*).
+# Left alone they show Telegram's stock blue-grey (#1c2229) with sky-blue buttons; give them the theme's own
+# dark surfaces and Morandi accents instead.
+def dark_ui(spec):
+    if spec['dark']:       # Dusk: the theme's own dusk-violet surfaces
+        R = dict(bar='#15141d', bg='#1c1a26', raised='#24222f', field='#2c2a3a', ripple='#353347', line='#4a4860',
+                 text='#f7f8fb', soft='#c4c6d4', sub='#a8aabd', icon='#8d8fa5',
+                 accent='#aab1e0', accent_mid='#7c82b8', sky='#8aa9c6', violet='#a197cc', rose='#b98aa8',
+                 green='#8fcca9', green_mid='#62a983', teal='#6aa7a5', red='#ec8a83', red_mid='#d0605d')
+    else:                  # Retro Raincloud: slate in the theme's blue-grey tint
+        R = dict(bar='#13161c', bg='#1a1e26', raised='#222731', field='#2a303b', ripple='#353c49', line='#4a5263',
+                 text='#f6f8fc', soft='#c5ccda', sub='#a8b0c1', icon='#8a93a6',
+                 accent='#a7aee0', accent_mid='#6c76b8', sky='#6f9cbd', violet='#8e84c2', rose='#a8768b',
+                 green='#8fcca9', green_mid='#56a07c', teal='#5c9a9c', red='#ec8a83', red_mid='#cf5d5c')
+    return {k: parse(v)[0] for k, v in R.items()}
+
+
+def _r(c, a=None):
+    c = tuple(int(round(x)) for x in c[:3])
+    return c if a is None else c + (a,)
+
+
+def android_dark_ui(spec):
+    R = dark_ui(spec); m = lambda a, b, t: _r(mix(R[a] if isinstance(a, str) else a, R[b], t))
+    return {
+        # dialogs over the photo viewer (save / delete media) and voice-chat sheets
+        'voipgroup_dialogBackground': _r(R['raised']), 'voipgroup_listeningText': _r(R['accent']),
+        'voipgroup_actionBarItems': _r(R['text']), 'voipgroup_nameText': _r(R['text']),
+        'voipgroup_actionBarItemsSelector': _r(R['accent'], 0x1e), 'voipgroup_listSelector': (255, 255, 255, 0x0e),
+        # voice chat screen
+        'voipgroup_actionBar': m(BLACK, 'bar', 0.25), 'voipgroup_actionBarUnscrolled': _r(R['bar']),
+        'voipgroup_listViewBackground': _r(R['bg']), 'voipgroup_listViewBackgroundUnscrolled': _r(R['raised']),
+        'voipgroup_inviteMembersBackground': _r(R['raised']), 'voipgroup_scrollUp': _r(R['field']),
+        'voipgroup_lastSeenText': _r(R['sub']), 'voipgroup_lastSeenTextUnscrolled': _r(R['sub']),
+        'voipgroup_mutedIcon': _r(R['icon']), 'voipgroup_mutedIconUnscrolled': _r(R['icon']),
+        'voipgroup_speakingText': _r(R['green']), 'voipgroup_mutedByAdminIcon': _r(R['red']),
+        'voipgroup_checkMenu': _r(R['accent']), 'voipgroup_leaveCallMenu': _r(R['red']),
+        'voipgroup_connectingProgress': _r(R['accent']),
+        'voipgroup_searchText': _r(R['text']), 'voipgroup_searchPlaceholder': _r(R['icon']),
+        'voipgroup_searchBackground': _r(R['field']),
+        'voipgroup_windowBackgroundWhiteInputField': _r(R['line']),
+        'voipgroup_windowBackgroundWhiteInputFieldActivated': _r(R['accent']),
+        # the big mute button: speaking = sage -> teal -> sky, muted = periwinkle -> sky
+        'voipgroup_muteButton': _r(R['green_mid']), 'voipgroup_muteButton2': _r(R['teal']),
+        'voipgroup_muteButton3': _r(R['sky']),
+        'voipgroup_unmuteButton': _r(R['accent_mid']), 'voipgroup_unmuteButton2': _r(R['sky']),
+        'voipgroup_disabledButton': _r(R['bg']), 'voipgroup_disabledButtonActive': _r(R['field']),
+        'voipgroup_disabledButtonActiveScrolled': _r(R['accent_mid'], 0x82),
+        'voipgroup_rtmpButton': m('accent_mid', 'raised', 0.25),
+        # round buttons beside it (translucent over the blob)
+        'voipgroup_soundButton': m('accent_mid', 'raised', 0.22) + (0x7d,),
+        'voipgroup_soundButtonActive': _r(R['accent_mid'], 0x7d), 'voipgroup_soundButtonActiveScrolled': _r(R['accent_mid'], 0x82),
+        'voipgroup_soundButton2': m('green_mid', 'raised', 0.25) + (0x7d,),
+        'voipgroup_soundButtonActive2': _r(R['green_mid'], 0x7d), 'voipgroup_soundButtonActive2Scrolled': _r(R['green_mid'], 0x82),
+        'voipgroup_leaveButton': _r(R['red_mid'], 0x7d), 'voipgroup_leaveButtonScrolled': _r(R['red_mid'], 0x82),
+        # raise hand / muted by admin
+        'voipgroup_mutedByAdminGradient': _r(R['sky']), 'voipgroup_mutedByAdminGradient2': _r(R['rose']),
+        'voipgroup_mutedByAdminGradient3': _r(R['violet']),
+        'voipgroup_mutedByAdminMuteButton': _r(R['accent'], 0x7f), 'voipgroup_mutedByAdminMuteButtonDisabled': _r(R['accent'], 0x33),
+        # floating voice-chat bubble and its alert, and the bar on top of chats during a call
+        'voipgroup_overlayBlue1': _r(R['sky']), 'voipgroup_overlayBlue2': _r(R['accent_mid']),
+        'voipgroup_overlayGreen1': _r(R['green_mid']), 'voipgroup_overlayGreen2': _r(R['teal']),
+        'voipgroup_overlayAlertGradientMuted': m('sky', 'bar', 0.45), 'voipgroup_overlayAlertGradientMuted2': m('accent_mid', 'bar', 0.35),
+        'voipgroup_overlayAlertGradientUnmuted': m('teal', 'bar', 0.5), 'voipgroup_overlayAlertGradientUnmuted2': m('accent_mid', 'bar', 0.35),
+        'voipgroup_overlayAlertMutedByAdmin': m('violet', 'bar', 0.55), 'voipgroup_overlayAlertMutedByAdmin2': m('accent_mid', 'bar', 0.35),
+        'voipgroup_topPanelBlue1': m('sky', 'accent_mid', 0.55), 'voipgroup_topPanelBlue2': _r(R['accent_mid']),
+        'voipgroup_topPanelGreen1': _r(R['green_mid']), 'voipgroup_topPanelGreen2': _r(R['teal']),
+        'voipgroup_topPanelGray': _r(R['icon']),
+    }
+
+
+def tdesk_dark_ui(spec, P):
+    R = dark_ui(spec)
+    return {
+        # media viewer
+        'mediaviewBg': _r(R['bg'], 0xeb), 'mediaviewCaptionBg': _r(R['bar'], 0x80),
+        'mediaviewMenuBg': _r(R['raised']), 'mediaviewMenuBgOver': _r(R['field']), 'mediaviewMenuBgRipple': _r(R['ripple']),
+        'mediaviewMenuFg': _r(R['text']), 'mediaviewTextLinkFg': _r(R['accent']),
+        'mediaviewPlaybackActive': _r(R['soft']), 'mediaviewPlaybackActiveOver': _r(R['text']),
+        'mediaviewPlaybackInactive': _r(R['raised']), 'mediaviewPlaybackInactiveOver': _r(R['line']),
+        # one-to-one call window
+        'callBg': _r(R['bg'], 0xf2), 'callBgOpaque': _r(R['bg']), 'callBgButton': _r(R['bg'], 0x7f),
+        'callNameFg': _r(R['text']), 'callStatusFg': _r(R['sub']), 'callIconFgActive': _r(R['bar']),
+        'callAnswerBg': _r(R['green_mid']), 'callAnswerRipple': _r(mix(BLACK, R['green_mid'], 0.15)),
+        'callAnswerBgOuter': _r(R['green_mid'], 0x26),
+        'callHangupBg': _r(R['red_mid']), 'callHangupRipple': _r(mix(BLACK, R['red_mid'], 0.15)),
+        # call list arrows sit in the normal (themed) UI
+        'callArrowFg': _r(P['online']), 'callArrowMissedFg': _r(P['danger']), 'callBarBgMuted': _r(P['muted_badge']),
+        # voice chat window
+        'groupCallBg': _r(R['bg']), 'groupCallActiveFg': _r(R['accent']),
+        'groupCallMembersBg': _r(R['raised']), 'groupCallMembersBgOver': _r(R['field']),
+        'groupCallMembersBgRipple': _r(R['ripple']), 'groupCallMembersFg': _r(R['text']),
+        'groupCallMemberActiveIcon': _r(R['green']), 'groupCallMemberActiveStatus': _r(R['green']),
+        'groupCallMemberInactiveIcon': _r(R['icon']), 'groupCallMemberInactiveStatus': _r(R['accent']),
+        'groupCallMemberMutedIcon': _r(R['red']), 'groupCallMemberNotJoinedStatus': _r(R['sub']),
+        'groupCallIconFg': _r(R['text']),
+        'groupCallLive1': _r(R['green_mid']), 'groupCallLive2': _r(R['teal']),
+        'groupCallMuted1': _r(R['accent_mid']), 'groupCallMuted2': _r(R['sky']),
+        'groupCallForceMutedBar1': _r(R['rose']), 'groupCallForceMutedBar2': _r(R['violet']),
+        'groupCallForceMutedBar3': _r(R['accent_mid']),
+        'groupCallForceMuted1': _r(R['sky']), 'groupCallForceMuted2': _r(R['violet']), 'groupCallForceMuted3': _r(R['red_mid']),
+        'groupCallMenuBg': _r(R['raised']), 'groupCallMenuBgOver': _r(R['field']), 'groupCallMenuBgRipple': _r(R['ripple']),
+        'groupCallLeaveBg': _r(R['red_mid'], 0x7f), 'groupCallLeaveBgRipple': _r(R['red_mid'], 0x9e),
+    }
+
+
+# identity colours Telegram keeps outside the accent (colour pickers, story rings, call arrows): Morandi versions
+IDENTITY = {
+    False: dict(color_lightblue='#6b9cc9', color_blue='#6273b8', color_green='#5a9e73', color_lightgreen='#86a95a',
+                color_red='#cf6064', color_orange='#d0864f', color_yellow='#c49a3e', color_purple='#8a72c4',
+                color_cyan='#4f9fa3', stories_circle_closeFriends1='#93bf6a', stories_circle_closeFriends2='#4f9f72',
+                stories_circle_live1='#e3806e', stories_circle_live2='#cf5d72',
+                file_red='#c9646a', file_yellow='#cf9a55', file_green='#5a9a78', file_blue='#5a849c'),
+    True: dict(color_lightblue='#86acd4', color_blue='#8590cc', color_green='#74b48a', color_lightgreen='#9cbc72',
+               color_red='#de716a', color_orange='#dc976a', color_yellow='#d2b064', color_purple='#a38bd6',
+               color_cyan='#6fb4b4', stories_circle_closeFriends1='#b4d48a', stories_circle_closeFriends2='#6cb88e',
+               stories_circle_live1='#ec907e', stories_circle_live2='#de7088',
+               file_red='#d88585', file_yellow='#dcae74', file_green='#7fb79a', file_blue='#86aac0'),
+}
+
+
+def android_identity(spec, P):
+    I = {k: parse(v)[0] for k, v in IDENTITY[spec['dark']].items()}
+    ov = {k: v for k, v in I.items() if k.startswith(('color_', 'stories_circle'))}
+    ov.update({'calls_callReceivedGreenIcon': _r(P['online']), 'calls_callReceivedRedIcon': _r(P['danger']),
+               'wallet_inputCurrency': _r(P['online'])})
+    return ov
+
+
+def tdesk_identity(spec, P):
+    I = {k: parse(v)[0] for k, v in IDENTITY[spec['dark']].items()}
+    return {'mediaviewFileRedCornerFg': I['file_red'], 'mediaviewFileYellowCornerFg': I['file_yellow'],
+            'mediaviewFileGreenCornerFg': I['file_green'], 'mediaviewFileBlueCornerFg': I['file_blue'],
+            'paymentsTipActive': _r(P['online']),
+            # chat search highlight: soft apricot instead of lemon yellow (snapped into the orange family)
+            'searchedTextMatchBg': parse('#f1d58f' if not spec['dark'] else '#efd49a')[0],
+            # text on the highlight: the theme's deepest ink, never grey-on-apricot
+            'searchedTextMatchFg': parse('#1e2128' if not spec['dark'] else '#15141d')[0],
+            'searchedTextCurrentMatchFg': parse('#1e2128' if not spec['dark'] else '#15141d')[0]}
 
 
 def argb_hex(v):
@@ -918,6 +1063,8 @@ def tdesk_overrides(spec, P):
         **{f'msgFile{i}BgDark': mix(BLACK, parse(spec['tones'][t])[0], 0.3) for i, t in
            enumerate(['file', 'location', 'audio', 'contact'], 1)},
     })
+    ov.update(tdesk_dark_ui(spec, P))
+    ov.update(tdesk_identity(spec, P))
     return ov
 
 
