@@ -80,24 +80,25 @@ THEMES = {
         wall_op=0.7,      # bg-overlay-home (the big app background)
         list_op=0.85,     # Discord light overlay steps: 0.8 gaps/search, 0.85 surface, 0.95 floating
         text=dict(header='#07080a', normal='#1e2128', muted='#4c5262',
-                  interactive='#3a3f4b', link='#4c48bd', brand='#4c48bd',
-                  online='#24934f', danger='#e5484d'),
+                  interactive='#3a3f4b', link='#4c5591', brand='#4c5591',
+                  online='#3f8f62', danger='#cc4b50'),
         tint_h=222, tint_s=0.22,
         # accent: a clean mist blue leaning to Discord's own Retro Raincloud primary (#3a7ca1), no violet cast
-        accent='#6a66dc', accent_dark='#5853c6', on_accent='#ffffff',
-        title_color='#3c399c', saved_avatar=['#9592ee', '#5e5ad2'],
+        # Morandi: greyed blue-violet, calm rather than vivid
+        accent='#606aa9', accent_dark='#525b96', on_accent='#ffffff',
+        title_color='#3e4680', saved_avatar=['#8f96c6', '#5a6299'],
         surfaces=dict(list='#eaeef5', raised='#f6f8fc', panel='#f6f8fc', menu='#f6f8fc', sunken='#dde2ec',
                       step='#e3e8f1', search='#e3e8f1', divider='#d5dbe7', bubble_in='#ffffff',
                       bubble_in_sel='#eaeef5', hover='#e3e8f1', ripple='#d5dbe7', muted_badge='#8a93a6'),
-        tertiary='#6e7689', selection='#e0dff8',
-        story_ring=['#3a7ba1', '#7f7eb9'],          # Retro Raincloud's own gradient stops
+        tertiary='#6e7689', selection='#dfe1ef',
+        story_ring=['#5b8199', '#8c8ab3'],          # Retro Raincloud's stops, greyed
         # Premium gradient (Premium badge/star, Premium buttons and pages): steel teal -> sky -> lavender
-        premium=['#3a8fa8', '#5b7fe0', '#6a66dc', '#7a62d0', '#8f6cc8'],
+        premium=['#5a8a9a', '#6a82b8', '#606aa9', '#7468a3', '#86729e'],
         # wallpaper points (c1 bottom-right, c2 lower-left, c3 top-left, c4 upper-right): strongest blue
         # top-left like Discord's 5.64% stop, lavender band, lighter blue/lavender for movement
         wall_light=['#b8cfdd', '#c3c8e0', '#a0c0d2', '#cad0e6'],
-        tones=dict(gallery='#6a66dc', file='#3f8fb0', location='#46927f', contact='#b07d55',
-                   poll='#8d7cc4', audio='#c46b8e'),
+        tones=dict(gallery='#606aa9', file='#5a849c', location='#5a8a7c', contact='#a17d63',
+                   poll='#8580ac', audio='#a8768b'),
         out_text='#ffffff', out_text2='#dbe5f2', out_accent='#e8f0ff', bubble_in='#ffffff',
         out_ctl='#ffffff', out_ctl_on='#2f5f8c',     # controls inside the saturated outgoing bubbles
         service=(42, 60, 98, 0xb3),
@@ -105,9 +106,9 @@ THEMES = {
         wall_ff_op=0.58,
         # outgoing bubble gradient (gradient colours at 0.3 white overlay)
         # outgoing bubbles = Retro Raincloud's own gradient (steel blue <-> lavender), deep enough for white text
-        out_grad=['#336f93', '#5f5ea9', '#306a8b', '#6261a8'],
-        names=dict(Red='#c45a6e', Orange='#c27a4c', Violet='#7d64c4', Green='#3d8f7d',
-                   Cyan='#3b88a8', Blue='#5868bd', Pink='#b45ca2', Yellow='#a8883a'),
+        out_grad=['#476e85', '#626198', '#44687e', '#616090'],   # misty steel <-> grey lavender
+        names=dict(Red='#a8606f', Orange='#a57455', Violet='#7469a6', Green='#4f8576',
+                   Cyan='#4f8199', Blue='#5d68a1', Pink='#9e6488', Yellow='#94804c'),
     ),
     'dusk': dict(
         title='Dusk', zh='黄昏', dark=True,
@@ -478,7 +479,7 @@ def android_overrides(spec, P):
         'inappPlayerTitle': T['normal'], 'inappPlayerPerformer': T['muted'],
         'inappPlayerClose': T['interactive'],
         'returnToCallBackground': BRAND, 'undo_background': parse('#2a2e37' if not d else '#353347')[0],
-        'undo_cancelColor': parse('#bdbaff' if not d else '#aab3ff')[0], 'undo_infoColor': WHITE,
+        'undo_cancelColor': parse('#c3c8ea' if not d else '#aab3ff')[0], 'undo_infoColor': WHITE,
         'location_sendLocationBackground': BRAND, 'location_sendLiveLocationBackground': T['danger'],
         'sharedMedia_linkPlaceholder': P['sunken'], 'sharedMedia_linkPlaceholderText': T['muted'],
         'stickers_menu': T['muted'], 'stickers_menuSelector': P['sel_overlay'],
