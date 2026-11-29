@@ -343,9 +343,9 @@ def settings(P):
     d.rounded_rectangle((24, 778, 50, 804), 6, fill=c(P['accent']))
     d.line((30, 791, 36, 798), fill=c(P['on_accent']), width=3); d.line((36, 798, 45, 784), fill=c(P['on_accent']), width=3)
     d.text((62, 778), '同时删除对方的记录', fill=c(P['normal']), font=f(19))
-    d.rounded_rectangle((16, 830, W - 16, 884), 12, fill=(43, 44, 51) if not P['dark'] else (53, 51, 71))
+    d.rounded_rectangle((16, 830, W - 16, 884), 12, fill=(42, 46, 55) if not P['dark'] else (53, 51, 71))
     d.text((34, 845), '消息已删除', fill=(255, 255, 255), font=f(19))
-    d.text((W - 80, 845), '撤销', fill=c('#b4bdf0'), font=f(19))
+    d.text((W - 80, 845), '撤销', fill=c('#a9c6ee' if not P['dark'] else '#b4bdf0'), font=f(19))
     # attach sheet
     d.rounded_rectangle((0, 910, W, H + 30), 24, fill=c(P['raised']))
     for j, (lab, tk) in enumerate([('相册', 'gallery'), ('文件', 'file'), ('位置', 'location'), ('联系人', 'contact'), ('投票', 'poll'), ('音乐', 'audio')]):
