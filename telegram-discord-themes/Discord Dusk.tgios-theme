@@ -88,20 +88,20 @@ list:
       bg: 7c82b8
       fg: ffffff
     neutral2:
-      bg: f0b85c
-      fg: 5f5d78
+      bg: bb8326
+      fg: ffffff
     destructive:
-      bg: de716a
+      bg: d0746e
       fg: ffffff
     constructive:
-      bg: 6bb38c
-      fg: 4a4860
+      bg: 5b9a78
+      fg: ffffff
     accent:
       bg: 7c82b8
       fg: ffffff
     warning:
-      bg: f0b85c
-      fg: 5f5d78
+      bg: bb8326
+      fg: ffffff
     inactive:
       bg: 77758e
       fg: ffffff

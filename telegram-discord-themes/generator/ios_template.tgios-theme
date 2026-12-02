@@ -88,19 +88,19 @@ list:
       bg: {accent}
       fg: {onAccent}
     neutral2:
-      bg: f0a03c
+      bg: {warnFill}
       fg: ffffff
     destructive:
-      bg: {danger}
+      bg: {dangerFill}
       fg: ffffff
     constructive:
-      bg: {online}
+      bg: {onlineFill}
       fg: ffffff
     accent:
       bg: {accent}
       fg: {onAccent}
     warning:
-      bg: f0a03c
+      bg: {warnFill}
       fg: ffffff
     inactive:
       bg: {muted_badge}

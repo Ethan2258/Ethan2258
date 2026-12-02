@@ -85,6 +85,10 @@ ANDROID_PAIRS = [   # (foreground, background, minimum ratio)
     ('chat_outMediaIcon', 'chat_outLoader', 3), ('chat_serviceText', '@service', 3),
 ] + [(f'avatar_nameInMessage{c}', bg, 4.5) for c in ('Red', 'Orange', 'Violet', 'Green', 'Cyan', 'Blue', 'Pink')
      for bg in ('chat_inBubble', 'windowBackgroundWhite')]
+# text and icons drawn on dark translucent scrims over photos/video must stay light whatever the theme
+ANDROID_ON_MEDIA = ('chat_mediaTimeText', 'chat_mediaInfoText', 'chat_mediaLoaderPhotoIcon', 'chat_mediaProgress',
+                    'chat_mediaViews', 'chat_mediaSentCheck')
+DESKTOP_ON_MEDIA = ('msgDateImgFg', 'radialFg', 'historyForwardChooseFg')
 OUT_BUBBLE = ('chat_outBubble', 'chat_outBubbleGradient', 'chat_outBubbleGradient2', 'chat_outBubbleGradient3')
 WALL = ('chat_wallpaper', 'chat_wallpaper_gradient_to', 'key_chat_wallpaper_gradient_to2', 'key_chat_wallpaper_gradient_to3')
 
@@ -131,6 +135,9 @@ def check_android(name):
             bad.append(f'{f} on {b} {r:.2f} < {need}')
     if bad:
         fail(f'android {name}: low contrast: {bad}')
+    dim = [k for k in ANDROID_ON_MEDIA if lum(d[k]) < 0.7]
+    if dim:
+        fail(f'android {name}: text on media scrims is not light: {dim}')
     hits = [k for k, c in d.items() if c[3] > 0x30 and stock(c) and not k.startswith(('statisticChart', 'calls_', 'avatar_'))]
     if hits:
         fail(f'android {name}: stock Telegram colours left: {hits}')
@@ -189,6 +196,9 @@ def check_desktop(name):
             bad.append(f'{f} on {b} {r:.2f} < {need}')
     if bad:
         fail(f'desktop {name}: low contrast: {bad}')
+    dim = [k for k in DESKTOP_ON_MEDIA if lum(get(k)) < 0.7]
+    if dim:
+        fail(f'desktop {name}: text on media scrims is not light: {dim}')
     hits = [k for k in pal if get(k)[3] > 0x30 and stock(get(k))      # keys the file omits fall back to stock
             and not k.startswith(('statisticsChart', 'mediaview', 'call', 'groupCall', 'historyPeer', 'settingsIconBg'))]
     if hits:

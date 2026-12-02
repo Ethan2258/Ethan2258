@@ -5,10 +5,16 @@ Every foreground colour (text / icon) is paired with the background it is drawn 
 the target ratio gets its foreground moved in lightness (hue kept) until it passes.
 """
 import colorsys, re
-from autopair import android_pairs, desktop_pairs, cr, over
+from autopair import android_pairs, desktop_pairs, cr, over, _lum
 
 TARGET = 3.0          # icons, secondary text, labels on coloured buttons
 TARGET_MAIN = 4.5     # body text
+
+
+def scrim(bg):
+    """A dark translucent layer drawn over photos and video (date pills, progress rings, pickers). What shows
+    through is the media, not the window, so its text stays white as Telegram designs it: skip the check."""
+    return len(bg) > 3 and bg[3] < 0xc0 and _lum(bg[:3]) < 0.05
 
 
 def fix_color(fg, bgs, ratio, snapper=None):
@@ -99,6 +105,8 @@ def fix_android(colors, snapper=None):
     for f, bs in pairs.items():
         if f in A_SKIP or f not in colors:
             continue
+        if any(b in colors and scrim(colors[b]) for b in bs):
+            continue
         bgs = []
         for b in bs:
             for bb in (OUT_BUBBLE if b == 'chat_outBubble' else [b]):
@@ -138,6 +146,8 @@ def fix_desktop(get, names, snapper=None):
         if f in D_SKIP:
             continue
         fv = get(f)
+        if any(get(b) and scrim(get(b)) for b in bs):
+            continue
         bgs = [over(get(b), base) for b in bs if get(b)]
         if not fv or not bgs:
             continue
@@ -229,6 +239,8 @@ def fix_ios(text, base_hex, wall, snapper=None):
             svc = ios_rgba(leaves[path.rpartition('.')[0] + '.bg'][1])
             bcols = [over(svc, w) for w in wall]
         else:
+            if any(b in leaves and ios_rgba(leaves[b][1]) and scrim(ios_rgba(leaves[b][1])) for b in bgs):
+                continue
             bcols = [over(ios_rgba(leaves[b][1]), base) for b in bgs if b in leaves and ios_rgba(leaves[b][1])]
         if not bcols:
             continue

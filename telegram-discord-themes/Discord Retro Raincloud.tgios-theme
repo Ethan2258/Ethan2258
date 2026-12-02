@@ -88,8 +88,8 @@ list:
       bg: 606aa9
       fg: ffffff
     neutral2:
-      bg: e3a23b
-      fg: 5c5c5c
+      bg: bc852f
+      fg: ffffff
     destructive:
       bg: cc4b50
       fg: ffffff
@@ -100,8 +100,8 @@ list:
       bg: 606aa9
       fg: ffffff
     warning:
-      bg: e3a23b
-      fg: 5c5c5c
+      bg: bc852f
+      fg: ffffff
     inactive:
       bg: 8a93a6
       fg: ffffff

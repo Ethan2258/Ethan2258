@@ -58,6 +58,19 @@ def contrast(a, b):
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
+def fill_for_white(c, ratio=3.2):
+    """Same hue, darker until white text on it reaches `ratio` (swipe-action and badge fills)."""
+    rgb = tuple(c[:3])
+    if contrast(WHITE, rgb) >= ratio:
+        return rgb
+    h, l, s = colorsys.rgb_to_hls(*[x / 255 for x in rgb])
+    s *= 0.8                                    # deeper shades of a pastel stay calm, not vivid
+    while contrast(WHITE, rgb) < ratio and l > 0:
+        l -= 0.01
+        rgb = tuple(round(x * 255) for x in colorsys.hls_to_rgb(h, l, s))
+    return rgb
+
+
 def ensure_contrast(fg, bgs, ratio):
     """Keep the hue, move lightness away from the backgrounds until every one meets `ratio`."""
     fg = tuple(fg[:3])
@@ -566,6 +579,9 @@ def android_overrides(spec, P):
         'profile_verifiedBackground': A, 'profile_verifiedCheck': ON,
         'profile_tabSelectedText': T['brand'], 'profile_tabSelectedLine': A, 'profile_tabText': T['muted'],
         'chats_menuItemCheck': A, 'checkboxSquareCheck': ON, 'dialogCheckboxSquareCheck': ON,
+        'dialogRoundCheckBox': A,
+        # selected-message state of the play/download circle: one step deeper, glyph stays white
+        'chat_inLoaderSelected': BRAND_DARK, 'chat_inMediaIconSelected': ON,
         'dialogRoundCheckBoxCheck': ON, 'featuredStickers_addButton2': A, 'featuredStickers_buttonProgress': ON,
         'featuredStickers_unread': A, 'featuredStickers_removeButtonText': T['brand'],
         'location_actionBackground': P['raised'], 'location_actionPressedBackground': P['hover'],
@@ -1182,6 +1198,9 @@ def build_ios(spec, P):
         header=ios_hex(P['header']), normal=ios_hex(P['normal']), muted=ios_hex(P['muted']), tertiary=ios_hex(P['tertiary']),
         muted_a=ios_hex(P['muted'], 0x80), interactive=ios_hex(P['interactive']), brand=ios_hex(P['brand']),
         link=ios_hex(P['link']), accent=ios_hex(A), onAccent=ios_hex(spec['on_accent']),
+        # swipe-action fills carry white labels, as in Telegram: deepen the light status colours for them
+        warnFill=ios_hex(fill_for_white(parse('#e3a23b' if not d else '#f0b85c')[0])),
+        onlineFill=ios_hex(fill_for_white(P['online'])), dangerFill=ios_hex(fill_for_white(P['danger'])),
         accentSoft=ios_hex(mix(A, base, 0.4)), accentFaint=ios_hex(A, 0x2e),
         online=ios_hex(P['online']), danger=ios_hex(P['danger']), muted_badge=ios_hex(P['muted_badge']),
         list=ios_hex(base), list_a=ios_hex(base, 0xeb), raised=ios_hex(P['raised']), raised_a=ios_hex(P['raised'], 0xeb),
@@ -1212,7 +1231,7 @@ def build_ios(spec, P):
         stack = stack[:len(m.group(1)) // 2] + [m.group(2)]
         kpath, v = '.'.join(stack), m.group(3)
         if re.search(r'(^chart\.|defaultWallpaper|bgList|outgoing\.bubble\.with\w+\.(bg|gradientBg)$|passcode|'
-                     r'serviceMessage|actionButtonsBg|shareButtonBg|stickerPlaceholder)', kpath):
+                     r'serviceMessage|actionButtonsBg|shareButtonBg|stickerPlaceholder|disclosureActions)', kpath):
             continue
         if re.fullmatch(r'[0-9a-f]{6}', v):
             raw_lines[i] = l[: l.rfind(v)] + '%02x%02x%02x' % snapper.snap(parse('#' + v)[0])
