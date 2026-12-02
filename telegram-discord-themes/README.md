@@ -15,6 +15,9 @@ iOS and desktop, with Telegram's native animated 4-colour chat background. Unoff
 
 ## 安装 · Install
 
+**一次下载全部 · Everything in one download:** [`Discord-Telegram-Themes.zip`](Discord-Telegram-Themes.zip)
+（按 Android / iOS / Desktop 分好文件夹，附安装说明和预览图 · one folder per platform, with an install guide and previews）
+
 | 平台 Platform | 复古雨云 | 黄昏 |
 |---|---|---|
 | Android | `Discord Retro Raincloud.attheme` | `Discord Dusk.attheme` |
@@ -70,8 +73,8 @@ Needs Python 3 with `numpy` and `Pillow`; the previews also use the WenQuanYi Ze
 
 ```sh
 cd generator
-./build.sh          # 下载固定版本的 Telegram 源文件 → 生成 → 校验 → 预览 → 复制到本目录
-                    # fetch pinned Telegram sources → generate → check → previews → install here
+./build.sh          # 下载固定版本的 Telegram 源文件 → 生成 → 校验 → 预览 → 复制到本目录 → 打包
+                    # fetch pinned Telegram sources → generate → check → previews → install here → zip
 ```
 
 | 文件 File | 作用 Purpose |
@@ -80,6 +83,7 @@ cd generator
 | `ramps.py` | 设计 token 和颜色吸附 · design tokens and snapping |
 | `fixers.py`, `autopair.py` | 前景/背景配对和对比度修复 · foreground/background pairing and contrast repair |
 | `check.py` | 校验 · validation |
+| `package.py` | 打包成 `Discord-Telegram-Themes.zip` · builds the download zip |
 | `fetch_sources.py` | 下载固定版本的 Telegram 文件（`--latest` 取最新）· pinned Telegram sources (`--latest` for upstream) |
 | `ios_template.tgios-theme` | iOS 主题模板 · iOS theme template |
 | `preview.py`, `details.py`, `darkui.py`, `swatch.py`, `bubbles.py`, `circles.py` | 预览图 · preview images |
