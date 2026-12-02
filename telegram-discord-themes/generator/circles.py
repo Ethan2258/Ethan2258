@@ -90,8 +90,8 @@ def sheet(n):
     dr.ellipse((24, 604, 56, 636), fill=d['checkboxSquareBackground']); dr.line((32, 620, 38, 627), fill=d['checkboxSquareCheck'], width=3); dr.line((38, 627, 49, 612), fill=d['checkboxSquareCheck'], width=3)
     dr.ellipse((80, 604, 112, 636), outline=d['radioBackground'], width=3)
     dr.ellipse((130, 604, 162, 636), outline=d['radioBackgroundChecked'], width=3); dr.ellipse((138, 612, 154, 628), fill=d['radioBackgroundChecked'])
-    dr.rounded_rectangle((186, 608, 238, 632), 12, fill=d['switchTrackChecked']); dr.ellipse((214, 610, 234, 630), fill=d['switchThumbChecked'])
-    dr.rounded_rectangle((256, 608, 308, 632), 12, fill=d['switchTrack']); dr.ellipse((260, 610, 280, 630), fill=d['switchThumb'])
+    dr.rounded_rectangle((186, 608, 238, 632), 12, fill=d['switchTrackChecked']); dr.ellipse((214, 610, 234, 630), fill=d['windowBackgroundWhite'])
+    dr.rounded_rectangle((256, 608, 308, 632), 12, fill=d['switchTrack']); dr.ellipse((260, 610, 280, 630), fill=d['windowBackgroundWhite'])
     for j, k in enumerate(['Gallery', 'Location', 'Contact', 'Poll', 'Audio']):
         x = 340 + j * 80
         dr.ellipse((x, 600, x + 44, 644), fill=d[f'chat_attach{k}Background']); dr.rounded_rectangle((x + 15, 615, x + 29, 629), 3, outline=d['chat_attachIcon'], width=2)

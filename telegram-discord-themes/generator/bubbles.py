@@ -1,6 +1,7 @@
 import os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+import textfx  # noqa: F401  (font fallback for symbols and emoji)
 OUT = sys.argv[1]
 F = lambda s: ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', s)
 def hx(s): s = s.lstrip('#'); return tuple(int(s[i:i+2], 16) for i in (0, 2, 4))

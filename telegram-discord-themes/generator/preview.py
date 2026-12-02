@@ -3,6 +3,7 @@ Telegram Android UI (floating folder tabs, glass bottom navigation, pill header)
 import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import textfx  # noqa: F401  (font fallback for symbols and emoji)
 
 OUT = sys.argv[1]
 pal = json.load(open(os.path.join(OUT, 'palette.json')))

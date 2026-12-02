@@ -5,7 +5,7 @@ Every foreground colour (text / icon) is paired with the background it is drawn 
 the target ratio gets its foreground moved in lightness (hue kept) until it passes.
 """
 import colorsys, re
-from autopair import android_pairs, desktop_pairs, cr, over, _lum
+from autopair import android_pairs, desktop_pairs, cr, over
 
 TARGET = 3.0          # icons, secondary text, labels on coloured buttons
 TARGET_MAIN = 4.5     # body text
@@ -70,14 +70,13 @@ A_EXPLICIT = {
     'returnToCallText': ['returnToCallBackground'], 'chats_archiveText': ['chats_archiveBackground'],
     'chats_archiveIcon': ['chats_archiveBackground'], 'contacts_inviteText': ['contacts_inviteBackground'],
     'featuredStickers_buttonText': ['featuredStickers_addButton'],
-    'chat_botKeyboardButtonText': ['chat_botKeyboardButtonBackground'], 'switchThumb': ['switchTrack'],
+    'chat_botKeyboardButtonText': ['chat_botKeyboardButtonBackground'],
     'chat_status': ['actionBarDefault'], 'code_keyword': ['chat_inBubble'], 'code_string': ['chat_inBubble'],
     'code_number': ['chat_inBubble'], 'code_function': ['chat_inBubble'], 'code_constant': ['chat_inBubble'],
     'chat_attachIcon': ['chat_attachGalleryBackground', 'chat_attachFileBackground', 'chat_attachLocationBackground',
                         'chat_attachContactBackground', 'chat_attachPollBackground', 'chat_attachAudioBackground'],
-    'chat_messagePanelVoicePressed' if False else '_': [],
 }
-A_SKIP = {'chat_attachContactText', '_'}
+A_SKIP = {'chat_attachContactText'}
 A_MAIN = {'chat_messageTextIn', 'chat_messageTextOut', 'chats_name', 'windowBackgroundWhiteBlackText',
           'dialogTextBlack', 'chat_messagePanelText', 'actionBarDefaultTitle', 'chats_message', 'chats_nameMessage',
           'windowBackgroundWhiteGrayText', 'chats_message_threeLines', 'chat_messageLinkIn', 'chat_messageLinkOut',
