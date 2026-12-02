@@ -1,25 +1,85 @@
-# Discord-style Telegram themes
+# Discord 风格 Telegram 主题 · Discord-style Telegram themes
 
-Telegram themes recreating Discord's **Retro Raincloud** (light) and **Dusk** (dark) gradient themes.
+把 Discord 的两款渐变主题搬到 Telegram：**复古雨云 Retro Raincloud**（浅色）和 **黄昏 Dusk**（深色）。
+Android、iOS、桌面端各一份，聊天背景是 Telegram 原生的四色动态渐变。非官方作品，与 Discord、Telegram 无关。
 
-| File | Platform | Background |
+Two of Discord's gradient themes, **Retro Raincloud** (light) and **Dusk** (dark), for Telegram on Android,
+iOS and desktop, with Telegram's native animated 4-colour chat background. Unofficial.
+
+| 复古雨云 Retro Raincloud | 黄昏 Dusk |
+|---|---|
+| ![Retro Raincloud](previews/preview%20Retro%20Raincloud.png) | ![Dusk](previews/preview%20Dusk.png) |
+| ![Retro Raincloud desktop](previews/preview%20Retro%20Raincloud%20desktop.png) | ![Dusk desktop](previews/preview%20Dusk%20desktop.png) |
+
+预览图是按主题颜色绘制的示意图，不是真机截图。The previews are mock-ups drawn from the theme colours, not screenshots.
+
+## 安装 · Install
+
+| 平台 Platform | 复古雨云 | 黄昏 |
 |---|---|---|
-| `Discord Retro Raincloud.attheme`, `Discord Dusk.attheme` | Android | native animated 4-colour gradient |
-| `Discord Retro Raincloud.tgios-theme`, `Discord Dusk.tgios-theme` | iOS | native animated 4-colour gradient |
-| `Discord Retro Raincloud.tdesktop-theme`, `Discord Dusk.tdesktop-theme` | Windows / macOS / Linux | the same gradient, rendered into the theme |
+| Android | `Discord Retro Raincloud.attheme` | `Discord Dusk.attheme` |
+| iOS | `Discord Retro Raincloud.tgios-theme` | `Discord Dusk.tgios-theme` |
+| Windows / macOS / Linux | `Discord Retro Raincloud.tdesktop-theme` | `Discord Dusk.tdesktop-theme` |
 
-Install: send the file to Saved Messages, tap or click it, then apply.
+1. 把文件发到「收藏夹 / Saved Messages」。Send the file to Saved Messages.
+2. 点开文件，再点「应用 / Apply」。Tap or click it, then Apply.
 
-The same gradient can also be set on its own with these links:
+只想要聊天背景的话，可以直接打开这两个链接 · Background only:
 
-- Retro Raincloud: https://t.me/bg/bfcdd7~c9cadc~aec0cc~cfd2e1
-- Dusk: https://t.me/bg/323c53~31374c~2d2839~2e2d40
+- 复古雨云 Retro Raincloud: https://t.me/bg/bfcdd7~c9cadc~aec0cc~cfd2e1
+- 黄昏 Dusk: https://t.me/bg/323c53~31374c~2d2839~2e2d40
 
-Colours come from Discord's client CSS: gradient stops (`--bg-gradient-*`), gradient angle and stops
-(`--custom-theme-background`), overlay opacities (`--bg-overlay-opacity-*`) and text tokens. The
-wallpaper colours are Discord's gradient colours placed on Telegram's animated-gradient points so the
-diagonal (Raincloud) or vertical (Dusk) direction matches Discord.
+## 配色 · Palette
 
-`generator/gen.py` rebuilds every file; it expects Telegram's `ThemeColors.java`, `night.attheme`,
-lib_ui `colors.palette` and the desktop night theme in a `src/` folder next to it, plus
-`ios_template.tgios-theme`.
+![Palette](previews/swatch.png)
+
+| | 复古雨云 Retro Raincloud | 黄昏 Dusk |
+|---|---|---|
+| 强调色 Accent | `#606aa9` | `#7c82b8` |
+| 聊天背景 Chat background | `#bfcdd7` `#c9cadc` `#aec0cc` `#cfd2e1` | `#323c53` `#31374c` `#2d2839` `#2e2d40` |
+| 我的消息 Outgoing bubbles | `#e0e4f7` → `#d2d9f0`, dark text | `#4a5079` → `#3e446a`, white text |
+
+- 渐变的色标、角度、遮罩不透明度和文字颜色取自 Discord 客户端 CSS（`--bg-gradient-*`、`--custom-theme-background`、`--bg-overlay-*`、文字 token）。
+  Gradient stops, angle, overlay opacities and text colours come from Discord's client CSS.
+- 界面颜色都收敛到一套小的设计 token（带色调的中性色阶、强调色阶、红绿橙三组状态色），每个主题约 40 种；头像、图表等身份色另算。
+  UI colours snap to a small token set per theme, about 40 distinct colours (identity colours such as avatars and charts aside).
+- 图片查看器、语音聊天、通话这些 Telegram 永远画成深色的界面，也换成了主题自己的深色和强调色。
+  The screens Telegram always draws dark (media viewer, voice chats, calls) use each theme's dark surfaces too.
+
+More detail: [chat details](previews/details.png), [always-dark screens](previews/darkui.png),
+[bubbles](previews/bubbles_light.png) / [dark](previews/bubbles_dark.png), [badges and rings](previews/circles.png).
+
+## 校验 · Validation
+
+`generator/check.py` 每次构建都会检查 · runs on every build:
+
+- 键名：每个键都在 Telegram 当前的键表里（Android `ThemeColors.java`、桌面 `colors.palette`），没有键落回 Telegram 默认的蓝色；
+  iOS 文件的结构和 Telegram-iOS 的 `PresentationThemeCodable` 解码器逐项对过。
+  Keys match Telegram's current key lists; none is left on a stock default. The iOS files were checked against
+  Telegram-iOS's theme decoder.
+- 对比度：正文 ≥ 4.5:1，次要文字和图标 ≥ 3:1；照片上的时间、进度圈保持白色。
+  Contrast: body text ≥ 4.5:1, secondary text and icons ≥ 3:1; text over photos stays white.
+- 没有残留的 Telegram 天蓝、绿色（统计图表除外）。No stock Telegram sky blue or green left (charts excepted).
+
+还没有在真机上逐屏核对过。Not yet checked screen by screen on real devices.
+
+## 重新生成 · Rebuild
+
+需要 Python 3、`numpy`、`Pillow`；预览图还需要文泉驿正黑、DejaVu Sans 和 Noto Color Emoji 字体。
+Needs Python 3 with `numpy` and `Pillow`; the previews also use the WenQuanYi Zen Hei, DejaVu Sans and Noto Color Emoji fonts.
+
+```sh
+cd generator
+./build.sh          # 下载固定版本的 Telegram 源文件 → 生成 → 校验 → 预览 → 复制到本目录
+                    # fetch pinned Telegram sources → generate → check → previews → install here
+```
+
+| 文件 File | 作用 Purpose |
+|---|---|
+| `gen.py` | 主题规格和三个平台的生成器 · theme specs and the three platform builders |
+| `ramps.py` | 设计 token 和颜色吸附 · design tokens and snapping |
+| `fixers.py`, `autopair.py` | 前景/背景配对和对比度修复 · foreground/background pairing and contrast repair |
+| `check.py` | 校验 · validation |
+| `fetch_sources.py` | 下载固定版本的 Telegram 文件（`--latest` 取最新）· pinned Telegram sources (`--latest` for upstream) |
+| `ios_template.tgios-theme` | iOS 主题模板 · iOS theme template |
+| `preview.py`, `details.py`, `darkui.py`, `swatch.py`, `bubbles.py`, `circles.py` | 预览图 · preview images |
